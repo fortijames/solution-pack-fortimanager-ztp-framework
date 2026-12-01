@@ -1,10 +1,10 @@
 {
     "@type": "Workflow",
     "triggerLimit": null,
-    "name": "Add Steps to Device from Profile",
+    "name": "Add Profile Steps to Device from Device Record",
     "aliasName": null,
     "tag": null,
-    "description": "Add Step Actions from Profile to a Device",
+    "description": "Add Profile Step Actions to a Device",
     "isActive": true,
     "debug": false,
     "singleRecordExecution": false,
@@ -23,7 +23,7 @@
                 "arguments": {
                     "tags": "{{vars.user_tags|join(\",\")}}",
                     "device_ids": "{{ vars.input.records | json_query('[].id') }}",
-                    "scheduled_timestamp": "{{arrow.get(vars.scheduled_time).int_timestamp}}"
+                    "scheduled_timestamp": "{{vars.scheduled_time_epoch}}"
                 },
                 "apply_async": false,
                 "step_variables": [],
@@ -33,7 +33,7 @@
             },
             "status": null,
             "top": "620",
-            "left": "440",
+            "left": "420",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "40c1fce2-9858-4c59-a6c2-ec95a52ef8ae"
@@ -194,8 +194,8 @@
             "description": null,
             "arguments": [],
             "status": null,
-            "top": "620",
-            "left": "780",
+            "top": "600",
+            "left": "960",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "5b519c9a-3f60-4da8-a3f4-ca7b183cf4b2"
@@ -213,6 +213,20 @@
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "2a02da2c-77b4-40e7-9229-02633e720743"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "rungroup vars",
+            "description": null,
+            "arguments": {
+                "scheduled_time_epoch": "{%- if vars.scheduled_time -%}{{arrow.get(vars.scheduled_time).int_timestamp}}\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "540",
+            "left": "420",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "3c8e9e17-8018-4251-a12b-449cbce583be"
         },
         {
             "@type": "WorkflowStep",
@@ -261,7 +275,7 @@
                                 "dataType": "checkbox",
                                 "formType": "checkbox",
                                 "required": false,
-                                "_expanded": true,
+                                "_expanded": false,
                                 "mmdUpdate": true,
                                 "collection": false,
                                 "searchable": true,
@@ -319,7 +333,7 @@
                                 "dataType": "dynamicList",
                                 "formType": "dynamicList",
                                 "required": false,
-                                "_expanded": true,
+                                "_expanded": false,
                                 "mmdUpdate": true,
                                 "collection": false,
                                 "isMultiple": true,
@@ -353,10 +367,10 @@
                             {
                                 "name": "scheduledTime",
                                 "type": "integer",
-                                "label": "ScheduledTime",
+                                "label": "Scheduled Time",
                                 "title": "Date\/Time Field",
                                 "usable": true,
-                                "tooltip": "",
+                                "tooltip": "Set Scheduled Time on the Run Group",
                                 "dataType": "datetime",
                                 "formType": "datetime",
                                 "required": false,
@@ -366,7 +380,7 @@
                                 "searchable": true,
                                 "templateUrl": "app\/components\/form\/fields\/datetime.html",
                                 "defaultValue": null,
-                                "_previousName": "scheduled",
+                                "_previousName": "scheduledTime",
                                 "playbookField": true,
                                 "visibilityQuery": {
                                     "sort": [],
@@ -576,7 +590,7 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "500",
+            "top": "440",
             "left": "600",
             "stepType": "\/api\/3\/workflow_step_types\/6832e556-b9c7-497a-babe-feda3bd27dbf",
             "group": null,
@@ -686,6 +700,16 @@
         },
         {
             "@type": "WorkflowRoute",
+            "name": "rungroup vars -> create rungroup",
+            "targetStep": "\/api\/3\/workflow_steps\/40c1fce2-9858-4c59-a6c2-ec95a52ef8ae",
+            "sourceStep": "\/api\/3\/workflow_steps\/3c8e9e17-8018-4251-a12b-449cbce583be",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "4bfc2d95-770b-4212-b36f-d7a7eff4f828"
+        },
+        {
+            "@type": "WorkflowRoute",
             "name": "select profile -> profile selected",
             "targetStep": "\/api\/3\/workflow_steps\/14e4b543-277a-4163-8937-50528c944cbd",
             "sourceStep": "\/api\/3\/workflow_steps\/d525de41-62d8-4409-adf9-c4b051a1abd8",
@@ -706,16 +730,6 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "wait for device ready -> create rungroup",
-            "targetStep": "\/api\/3\/workflow_steps\/40c1fce2-9858-4c59-a6c2-ec95a52ef8ae",
-            "sourceStep": "\/api\/3\/workflow_steps\/6ae190a6-e4e4-4acf-a4ee-62f04dbab6ab",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "d777bb58-eb94-4ef7-93b2-95b47bc79926"
-        },
-        {
-            "@type": "WorkflowRoute",
             "name": "wait for device ready -> ready timeout",
             "targetStep": "\/api\/3\/workflow_steps\/5b519c9a-3f60-4da8-a3f4-ca7b183cf4b2",
             "sourceStep": "\/api\/3\/workflow_steps\/6ae190a6-e4e4-4acf-a4ee-62f04dbab6ab",
@@ -723,6 +737,16 @@
             "isExecuted": false,
             "group": null,
             "uuid": "559839e3-baf8-4038-9849-1abeebef4c31"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "wait for device ready -> rungroup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/3c8e9e17-8018-4251-a12b-449cbce583be",
+            "sourceStep": "\/api\/3\/workflow_steps\/6ae190a6-e4e4-4acf-a4ee-62f04dbab6ab",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "4c1617fa-8aec-4fac-ac80-6a15f67ae727"
         }
     ],
     "groups": [
@@ -737,7 +761,7 @@
             "metadata": [],
             "reusable": false,
             "top": "100",
-            "left": "80",
+            "left": "60",
             "height": "194",
             "width": "497",
             "uuid": "c17fa927-290c-40d6-8951-a091198b19e7",

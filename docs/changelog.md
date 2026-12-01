@@ -2,6 +2,12 @@
 |--------------------------------------------|
 
 # Change Log
+ - 20261121-20261201 (2.0.63)
+   - Replace the Add Steps to Device from Profile button with two buttons: Add Profile Steps to Device from Device Record selects a profile and run options from a Device record, and Add Profile Steps to Devices from Profile Record finds devices by Manager or by device names and applies the profile's steps to them. 
+   - Add the optional Scheduled Time prompt to the Create RunGroup and Execute Steps button, holding the run in `Scheduled` until that time. 
+   - Move the Rerun Running Step button on Device Automation Steps to a record action button. 
+   - Return a status from the `> delete recursive records` function, resolved from the `ztpf_return_status_default` global variable. 
+
  - 20261113-20261120 (2.0.62)
    - Add scheduled automation runs: Run Groups gain a `Scheduled` status and a `Scheduled Time` field, the Add Steps to Device from Profile wizard accepts a scheduled time, and the create-run-group function holds the run in `Scheduled` until that time before running the queued steps. 
    - Add a `Refactor Output Script` field to Data Sources: the run-metadata-source function applies it to the collected data and returns the result under the source's data key. 

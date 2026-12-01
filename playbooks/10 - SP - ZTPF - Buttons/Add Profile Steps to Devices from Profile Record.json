@@ -1,0 +1,993 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "Add Profile Steps to Devices from Profile Record",
+    "aliasName": null,
+    "tag": null,
+    "description": "Add Profile Step Actions to a Device",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/f0b56dc0-6c1e-4f5b-9199-c807800f028a",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/e9fd0f8a-0754-4bb6-9ed4-31c28b637d0a",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "add profile prompt",
+            "description": null,
+            "arguments": {
+                "type": "InputBased",
+                "input": {
+                    "schema": {
+                        "title": "Find Device Method",
+                        "description": "Find Devices by Name. Enter as new lines or commas separated. \n\n*This form will timeout in 15 minutes*",
+                        "inputVariables": [
+                            {
+                                "name": "manager",
+                                "type": "array",
+                                "label": "Manager",
+                                "title": "Dynamic List",
+                                "usable": true,
+                                "options": "{{vars.manager_names}}",
+                                "tooltip": "Select the Manager to Find Devices",
+                                "dataType": "dynamicList",
+                                "formType": "dynamicList",
+                                "required": false,
+                                "_expanded": true,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "dataSource": [],
+                                "isMultiple": false,
+                                "searchable": false,
+                                "moduleField": "ztpfManagers",
+                                "templateUrl": "app\/components\/form\/fields\/dynamicList.html",
+                                "defaultValue": null,
+                                "_previousName": "manager",
+                                "playbookField": true,
+                                "displayTemplate": "%7B%7B%20itemValue%20%7D%7D",
+                                "lengthConstraint": true,
+                                "allowedEncryption": false,
+                                "allowedGridColumn": false,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false
+                            },
+                            {
+                                "name": "deviceNames",
+                                "type": "string",
+                                "label": "Device Names",
+                                "title": "Text Area",
+                                "usable": false,
+                                "tooltip": "Find Devices By Name",
+                                "dataType": "text",
+                                "formType": "textarea",
+                                "required": false,
+                                "_expanded": false,
+                                "mmdUpdate": false,
+                                "collection": false,
+                                "searchable": false,
+                                "templateUrl": "app\/components\/form\/fields\/json.html",
+                                "defaultValue": null,
+                                "_previousName": "",
+                                "playbookField": true,
+                                "lengthConstraint": false,
+                                "allowedGridColumn": false,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false
+                            }
+                        ]
+                    }
+                },
+                "record": "",
+                "timeout": {
+                    "days": 0,
+                    "hours": 0,
+                    "minutes": 15,
+                    "step_iri": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321"
+                },
+                "agent_id": null,
+                "resources": "ztpf_devices",
+                "is_approval": false,
+                "owner_detail": {
+                    "isAssigned": false,
+                    "emailRecipients": ""
+                },
+                "isRecordLinked": false,
+                "step_variables": [],
+                "response_mapping": {
+                    "options": [
+                        {
+                            "option": "Ok",
+                            "step_iri": "\/api\/3\/workflow_steps\/a275eaf7-2c61-43a1-96d9-77d99a2600b4"
+                        },
+                        {
+                            "option": "Cancel",
+                            "step_iri": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321"
+                        }
+                    ],
+                    "duplicateOption": false,
+                    "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                    "enabled": false,
+                    "smtpParameters": []
+                },
+                "customEmailExternal": false,
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false,
+                "external_email_subject": null,
+                "internal_email_subject": "A FortiSOAR playbook is requesting your input",
+                "custom_email_body_external": null,
+                "external_email_attachments": null
+            },
+            "status": null,
+            "top": "40",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+            "group": null,
+            "uuid": "c34d568b-6fb5-4c35-996d-40b85848203b"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "create rungroup",
+            "description": null,
+            "arguments": {
+                "arguments": {
+                    "tags": "{{vars.user_tags|join(\",\")}}",
+                    "device_ids": "{{vars.device_ids}}",
+                    "scheduled_timestamp": "{{vars.scheduled_time_epoch}}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/74daec60-01f3-4df9-af50-4a5ff3c8c3e6"
+            },
+            "status": null,
+            "top": "800",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "a8fc2d0f-208b-46e0-8627-547fbff54511"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "create rungroup needed",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "No",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/e7019a75-97cf-4999-b348-c82e58ddad4a",
+                        "step_name": "done"
+                    },
+                    {
+                        "option": "Yes",
+                        "step_iri": "\/api\/3\/workflow_steps\/25d9700a-94d3-4c91-bbce-7017a56fb1cf",
+                        "condition": "{{ vars.create_rungroup }}",
+                        "step_name": "wait for device ready"
+                    }
+                ],
+                "step_variables": []
+            },
+            "status": null,
+            "top": "660",
+            "left": "580",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "96275ad0-131a-4ea0-933d-21056eeb964c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "create steps from profile",
+            "description": null,
+            "arguments": {
+                "for_each": {
+                    "item": "{{vars.steps.find_devices}}",
+                    "__bulk": false,
+                    "parallel": true,
+                    "condition": ""
+                },
+                "arguments": {
+                    "tags": "{{vars.user_tags|join(\",\")}}",
+                    "device_id": "{{vars.item.id}}",
+                    "profile_id": "{{vars.input.records[0].id}}"
+                },
+                "apply_async": true,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/6d3e2df8-cb50-44a8-a3c4-f988f7546689"
+            },
+            "status": null,
+            "top": "460",
+            "left": "580",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "0d3006df-de56-40d9-bae8-15c1b0962877"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "done",
+            "description": null,
+            "arguments": [],
+            "status": null,
+            "top": "760",
+            "left": "580",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "e7019a75-97cf-4999-b348-c82e58ddad4a"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find_device_names",
+            "description": null,
+            "arguments": {
+                "find_device_names": "{%- set in_field = vars.steps.add_profile_prompt.input.deviceNames -%}\n{%- set ret = '' -%}\n\n{%- if in_field not in ['',None] -%}\n  {%- if in_field is sequence and in_field is not string -%}\n    {% set ret = in_field %}\n  {%- else -%}\n    {%- set cmt = in_field | regex_replace('[,\\n]+', ',') -%}\n    {%- set ret = cmt.split(',') | list -%}\n  {%- endif -%}\n{%- endif -%}\n\n{{ret}}"
+            },
+            "status": null,
+            "top": "220",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "25c9844c-e9ac-4dd1-8696-35101d5fbda9"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find devices",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "name",
+                            "value": "{{vars.find_device_names}}",
+                            "operator": "in",
+                            "_operator": "in"
+                        },
+                        {
+                            "type": "object",
+                            "field": "ztpfManagers",
+                            "value": "{{vars.manager_uuids}}",
+                            "_value": {
+                                "@id": "{{vars.manager_uuids}}",
+                                "display": "",
+                                "itemValue": ""
+                            },
+                            "operator": "in"
+                        },
+                        {
+                            "type": "primitive",
+                            "field": "ztpfRunning",
+                            "value": true,
+                            "operator": "neq",
+                            "_operator": "neq"
+                        }
+                    ],
+                    "__selectFields": [
+                        "id",
+                        "ztpfManagers",
+                        "name",
+                        "serial",
+                        "adom"
+                    ]
+                },
+                "module": "ztpf_devices?$limit=5000",
+                "checkboxFields": true,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "300",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "6a4b3a2c-d037-40c3-9ee1-c34bf1cf4601"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find managers",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [],
+                    "__selectFields": [
+                        "id",
+                        "name"
+                    ]
+                },
+                "module": "ztpf_managers?$limit=1000",
+                "checkboxFields": true,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "40",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "a1904a8f-a763-491e-852f-190005e9bb0c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find rungroup tags",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [],
+                    "__selectFields": [
+                        "recordTags"
+                    ]
+                },
+                "module": "ztpf_run_groups?$limit=5000",
+                "checkboxFields": true,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "140",
+            "left": "620",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "1780c7ee-2a51-41f1-b8da-19cf179dec64"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "manager_uuids_selected",
+            "description": null,
+            "arguments": {
+                "manager_uuids": "{%- set ret = [] -%}\n{%- set manager_records = vars.steps.find_managers -%}\n{%- set managers_selected = [ \n  vars.steps.add_profile_prompt.input.manager \n] -%}\n\n{%- for m in manager_records -%}\n  {%- if m.name in managers_selected  -%}\n    {%- do ret.append(m[\"@id\"]) -%}\n  {%- endif -%}\n{%- endfor -%}\n\n{{ret}}"
+            },
+            "status": null,
+            "top": "140",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "a275eaf7-2c61-43a1-96d9-77d99a2600b4"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "profile selected and tags",
+            "description": null,
+            "arguments": {
+                "user_tags": "{%- set tags = [] -%}\n\n{%- set pickFromExistingTags  = vars.steps.select_profile.input.pickFromExistingTags -%}\n{%- set addTags = vars.steps.select_profile.input.tags -%}\n\n\n{%- if pickFromExistingTags -%}\n  {%- for t in pickFromExistingTags -%}\n    {%- do tags.append(t) -%}\n  {%- endfor -%}\n{%- endif -%}\n\n{%- if addTags  -%}\n  {%- for t in addTags.replace(' ',',').split(',') -%}\n    {%- do tags.append(t) -%}\n  {%- endfor -%}\n{%- endif -%}\n\n{{tags|unique|sort}}",
+                "device_ids": "{{ vars.steps.find_devices | json_query('[].id') }}",
+                "scheduled_time": "{{vars.steps.select_profile.input.scheduledTime}}"
+            },
+            "status": null,
+            "top": "500",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "4612e720-ecf9-412d-ac74-3d52cc4a872c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "prompt vars",
+            "description": null,
+            "arguments": {
+                "manager_names": "{{vars.steps.find_managers|json_query('[][\"name\"][0]')}}",
+                "manager_uuids": "{{vars.steps.find_managers|json_query('[][\"@id\"][0]')}}",
+                "rungroup_tags": "{{vars.steps.find_rungroup_tags|json_query('[].recordTags[]')|unique|sort}}"
+            },
+            "status": null,
+            "top": "40",
+            "left": "620",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "40341082-8f74-4e36-97f0-7d9724a06dc8"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "ready timeout 60m",
+            "description": null,
+            "arguments": [],
+            "status": null,
+            "top": "660",
+            "left": "1240",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "67b07e63-f862-49be-b9b0-72a9d7f58c5f"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "rungroup vars",
+            "description": null,
+            "arguments": {
+                "scheduled_time_epoch": "{%- if vars.scheduled_time -%}{{arrow.get(vars.scheduled_time).int_timestamp}}\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "720",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "9bf29c91-3618-4e79-b080-169272e975f2"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "select profile",
+            "description": null,
+            "arguments": {
+                "type": "InputBased",
+                "input": {
+                    "schema": {
+                        "title": "Select Automation Profile and Run Options",
+                        "description": "1. Confirm Devices Below should get the Profile **{{vars.input.records[0].name}}**. \n2. Optionally create a run group, with tags, and execute steps **after** the device moves to the status `Ready` indicating the steps have completed the preparation steps. \n3. Monitor the Device Status during the automation process. \n\n*This prompt will timeout in 15 minutes*\n\n## Device List\n\n| Manager | ADOM | Device | Serial | \n| --           | --         | --         | --       |\n{%- for d in vars.steps.find_devices %}\n| {{d.ztpfManagers.name}} | {{d.adom}} | {{d.name}} | {{d.serial}} |\n{%- endfor %}",
+                        "inputVariables": [
+                            {
+                                "name": "createRunGroupAndExecuteSteps",
+                                "type": "boolean",
+                                "label": "Create Run Group and Execute Steps",
+                                "title": "Checkbox",
+                                "usable": true,
+                                "tooltip": "When the device is ready create a rungroup and excute steps.",
+                                "dataType": "checkbox",
+                                "formType": "checkbox",
+                                "required": false,
+                                "_expanded": false,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "searchable": true,
+                                "templateUrl": "app\/components\/form\/fields\/checkbox.html",
+                                "defaultValue": null,
+                                "_previousName": "",
+                                "playbookField": true,
+                                "lengthConstraint": false,
+                                "allowedEncryption": false,
+                                "allowedGridColumn": true,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false
+                            },
+                            {
+                                "name": "tags",
+                                "type": "string",
+                                "label": "Tags",
+                                "tooltip": "Add Tags, as comma or space separated, to the RunGroup and Devices",
+                                "dataType": "text",
+                                "formType": "text",
+                                "required": false,
+                                "_expanded": false,
+                                "defaultValue": null,
+                                "_previousName": "",
+                                "visibilityQuery": {
+                                    "sort": [],
+                                    "limit": 30,
+                                    "logic": "AND",
+                                    "filters": [
+                                        {
+                                            "type": "primitive",
+                                            "field": "createRunGroupAndExecuteSteps",
+                                            "value": true,
+                                            "operator": "eq",
+                                            "_operator": "eq"
+                                        }
+                                    ]
+                                },
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false,
+                                "_addVisibilityConditions": true
+                            },
+                            {
+                                "name": "pickFromExistingTags",
+                                "type": "array",
+                                "label": "Pick from Existing Tags",
+                                "title": "Dynamic List",
+                                "usable": true,
+                                "options": "{{vars.rungroup_tags}}",
+                                "tooltip": "Pick from ags that already exist.",
+                                "dataType": "dynamicList",
+                                "formType": "dynamicList",
+                                "required": false,
+                                "_expanded": false,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "isMultiple": true,
+                                "searchable": false,
+                                "templateUrl": "app\/components\/form\/fields\/dynamicList.html",
+                                "defaultValue": null,
+                                "_previousName": "selectExistingTags",
+                                "playbookField": true,
+                                "visibilityQuery": {
+                                    "sort": [],
+                                    "limit": 30,
+                                    "logic": "AND",
+                                    "filters": [
+                                        {
+                                            "type": "primitive",
+                                            "field": "createRunGroupAndExecuteSteps",
+                                            "value": true,
+                                            "operator": "eq",
+                                            "_operator": "eq"
+                                        }
+                                    ]
+                                },
+                                "lengthConstraint": true,
+                                "allowedGridColumn": false,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false,
+                                "_addVisibilityConditions": true
+                            },
+                            {
+                                "name": "scheduledTime",
+                                "type": "integer",
+                                "label": "Scheduled Time",
+                                "title": "Date\/Time Field",
+                                "usable": true,
+                                "tooltip": "Set Scheduled Time on the Run Group",
+                                "dataType": "datetime",
+                                "formType": "datetime",
+                                "required": false,
+                                "_expanded": true,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "searchable": true,
+                                "templateUrl": "app\/components\/form\/fields\/datetime.html",
+                                "defaultValue": null,
+                                "_previousName": "scheduledTime",
+                                "playbookField": true,
+                                "visibilityQuery": {
+                                    "sort": [],
+                                    "limit": 30,
+                                    "logic": "AND",
+                                    "filters": [
+                                        {
+                                            "type": "primitive",
+                                            "field": "createRunGroupAndExecuteSteps",
+                                            "value": true,
+                                            "operator": "eq",
+                                            "_operator": "eq"
+                                        }
+                                    ]
+                                },
+                                "lengthConstraint": false,
+                                "allowedEncryption": false,
+                                "allowedGridColumn": true,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false,
+                                "_addVisibilityConditions": true
+                            }
+                        ]
+                    }
+                },
+                "record": "",
+                "timeout": {
+                    "days": 0,
+                    "hours": 0,
+                    "minutes": 15,
+                    "step_iri": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321"
+                },
+                "agent_id": null,
+                "resources": "ztpf_devices",
+                "is_approval": false,
+                "owner_detail": {
+                    "isAssigned": false,
+                    "emailRecipients": ""
+                },
+                "isRecordLinked": false,
+                "step_variables": {
+                    "create_rungroup": "{%- if vars.steps.select_profile.input.createRunGroupAndExecuteSteps -%}\nTrue\n{%- else -%}\nFalse\n{%- endif -%}"
+                },
+                "response_mapping": {
+                    "options": [
+                        {
+                            "option": "Ok",
+                            "primary": true,
+                            "step_iri": "\/api\/3\/workflow_steps\/4612e720-ecf9-412d-ac74-3d52cc4a872c"
+                        },
+                        {
+                            "option": "Cancel",
+                            "step_iri": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321"
+                        }
+                    ],
+                    "duplicateOption": false,
+                    "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                    "enabled": false,
+                    "smtpParameters": []
+                },
+                "customEmailExternal": false,
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false,
+                "external_email_subject": null,
+                "internal_email_subject": "A FortiSOAR playbook is requesting your input",
+                "custom_email_body_external": null,
+                "external_email_attachments": null
+            },
+            "status": null,
+            "top": "380",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+            "group": null,
+            "uuid": "5c8a21ba-d142-4f84-8bb8-3afb4e9c0efe"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "route": "478614da-b647-469b-9f49-40a722008cef",
+                "title": "Add Steps to Devices",
+                "resources": [
+                    "ztpf_automation_profiles"
+                ],
+                "__triggerLimit": true,
+                "inputVariables": [],
+                "step_variables": {
+                    "input": {
+                        "params": [],
+                        "records": "{{vars.input.records}}"
+                    }
+                },
+                "_promptexpanded": true,
+                "triggerOnSource": true,
+                "displayConditions": {
+                    "ztpf_devices": {
+                        "sort": [],
+                        "limit": 30,
+                        "logic": "AND",
+                        "filters": [
+                            {
+                                "type": "primitive",
+                                "field": "ztpfRunning",
+                                "value": true,
+                                "operator": "neq",
+                                "_operator": "neq"
+                            }
+                        ]
+                    },
+                    "ztpf_automation_profiles": {
+                        "sort": [],
+                        "limit": 30,
+                        "logic": "AND",
+                        "filters": []
+                    }
+                },
+                "executeButtonText": "Execute",
+                "noRecordExecution": false,
+                "showToasterMessage": {
+                    "message": "Adding Steps from Profile",
+                    "visible": true,
+                    "messageVisible": true
+                },
+                "triggerOnReplicate": false,
+                "singleRecordExecution": true
+            },
+            "status": null,
+            "top": "40",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+            "group": null,
+            "uuid": "e9fd0f8a-0754-4bb6-9ed4-31c28b637d0a"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "timeout or cancel",
+            "description": null,
+            "arguments": [],
+            "status": null,
+            "top": "200",
+            "left": "1360",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "7b4bdb94-0936-4b95-a550-9ec250933321"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "wait for device ready",
+            "description": null,
+            "arguments": {
+                "rule": {
+                    "actions": [
+                        {
+                            "type": "resume_playbook",
+                            "enabled": true,
+                            "channel_uuid": "e2ce87c2-c55a-11ec-9d64-0242ac120002"
+                        }
+                    ],
+                    "is_active": true,
+                    "event_type": "update",
+                    "entity_name": "ztpfDevices",
+                    "entity_type": "ztpf_devices",
+                    "event_source": "crudhub",
+                    "trigger_condition": {
+                        "sort": [],
+                        "limit": 30,
+                        "logic": "AND",
+                        "filters": [
+                            {
+                                "type": "object",
+                                "field": "status",
+                                "value": "\/api\/3\/picklists\/ce18fc5e-a91a-4bb5-9ced-887cb01a0517",
+                                "_value": {
+                                    "@id": "\/api\/3\/picklists\/ce18fc5e-a91a-4bb5-9ced-887cb01a0517",
+                                    "display": "Ready",
+                                    "itemValue": "Ready"
+                                },
+                                "operator": "eq"
+                            },
+                            {
+                                "type": "primitive",
+                                "field": "uuid",
+                                "value": "{{vars.item.uuid}}",
+                                "operator": "eq",
+                                "_operator": "eq"
+                            }
+                        ]
+                    }
+                },
+                "type": "ConditionBased",
+                "delay": {
+                    "days": 0,
+                    "hours": 0,
+                    "minutes": 0,
+                    "seconds": 0
+                },
+                "timeout": {
+                    "days": 0,
+                    "hours": 0,
+                    "minutes": 60,
+                    "step_iri": "\/api\/3\/workflow_steps\/5b519c9a-3f60-4da8-a3f4-ca7b183cf4b2"
+                },
+                "for_each": {
+                    "item": "{{vars.steps.find_devices}}",
+                    "condition": ""
+                },
+                "step_variables": []
+            },
+            "status": null,
+            "top": "600",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/6832e556-b9c7-497a-babe-feda3bd27dbf",
+            "group": null,
+            "uuid": "25d9700a-94d3-4c91-bbce-7017a56fb1cf"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "Copy of select action -> timeout or cancel",
+            "targetStep": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321",
+            "sourceStep": "\/api\/3\/workflow_steps\/5c8a21ba-d142-4f84-8bb8-3afb4e9c0efe",
+            "label": "Cancel",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "e21b111e-edb2-4882-8aba-af71ae69a67a"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "create rungroup -> done",
+            "targetStep": "\/api\/3\/workflow_steps\/e7019a75-97cf-4999-b348-c82e58ddad4a",
+            "sourceStep": "\/api\/3\/workflow_steps\/a8fc2d0f-208b-46e0-8627-547fbff54511",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "684f6bb7-dad7-4861-90a9-2c76fa948206"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "create steps from profile -> create steps needed",
+            "targetStep": "\/api\/3\/workflow_steps\/96275ad0-131a-4ea0-933d-21056eeb964c",
+            "sourceStep": "\/api\/3\/workflow_steps\/0d3006df-de56-40d9-bae8-15c1b0962877",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "4f2d5dba-0fb1-4836-8d4b-2533d89cead7"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "create steps needed -> done",
+            "targetStep": "\/api\/3\/workflow_steps\/e7019a75-97cf-4999-b348-c82e58ddad4a",
+            "sourceStep": "\/api\/3\/workflow_steps\/96275ad0-131a-4ea0-933d-21056eeb964c",
+            "label": "No",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "aec8e86c-5fa2-430e-9dd9-f40a96f1f8ca"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "create steps needed -> wait for device ready",
+            "targetStep": "\/api\/3\/workflow_steps\/25d9700a-94d3-4c91-bbce-7017a56fb1cf",
+            "sourceStep": "\/api\/3\/workflow_steps\/96275ad0-131a-4ea0-933d-21056eeb964c",
+            "label": "Yes",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "ec21fe2b-19ff-4f2c-ba43-cdd54a47733e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find_device_method -> find devices",
+            "targetStep": "\/api\/3\/workflow_steps\/6a4b3a2c-d037-40c3-9ee1-c34bf1cf4601",
+            "sourceStep": "\/api\/3\/workflow_steps\/25c9844c-e9ac-4dd1-8696-35101d5fbda9",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "2073a0a8-2eab-459b-8667-81a2fe0106b1"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find device method -> manager_uuids_selected",
+            "targetStep": "\/api\/3\/workflow_steps\/a275eaf7-2c61-43a1-96d9-77d99a2600b4",
+            "sourceStep": "\/api\/3\/workflow_steps\/c34d568b-6fb5-4c35-996d-40b85848203b",
+            "label": "Ok",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "30645e78-658c-4f72-898a-7022d1b9127d"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Find Device Method -> timeout or cancel",
+            "targetStep": "\/api\/3\/workflow_steps\/7b4bdb94-0936-4b95-a550-9ec250933321",
+            "sourceStep": "\/api\/3\/workflow_steps\/c34d568b-6fb5-4c35-996d-40b85848203b",
+            "label": "Cancel",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "d48c3f9c-f5a8-4893-bea2-1f6ded5f9c5e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find devices -> select profile",
+            "targetStep": "\/api\/3\/workflow_steps\/5c8a21ba-d142-4f84-8bb8-3afb4e9c0efe",
+            "sourceStep": "\/api\/3\/workflow_steps\/6a4b3a2c-d037-40c3-9ee1-c34bf1cf4601",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "ff51b7f0-0332-4598-a802-1da90a473f0e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find managers -> find rungroup tags",
+            "targetStep": "\/api\/3\/workflow_steps\/1780c7ee-2a51-41f1-b8da-19cf179dec64",
+            "sourceStep": "\/api\/3\/workflow_steps\/a1904a8f-a763-491e-852f-190005e9bb0c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "234361a4-86b1-41fa-a47a-9ac30d22758b"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find rungroup tags -> rungroup_tags",
+            "targetStep": "\/api\/3\/workflow_steps\/40341082-8f74-4e36-97f0-7d9724a06dc8",
+            "sourceStep": "\/api\/3\/workflow_steps\/1780c7ee-2a51-41f1-b8da-19cf179dec64",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "1569ecf9-b5de-4fbe-bb50-57b7e270e59a"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "manager_uuids_selected -> find_device_names",
+            "targetStep": "\/api\/3\/workflow_steps\/25c9844c-e9ac-4dd1-8696-35101d5fbda9",
+            "sourceStep": "\/api\/3\/workflow_steps\/a275eaf7-2c61-43a1-96d9-77d99a2600b4",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "b6c6bb01-c524-4648-a911-8f9b0b58b139"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "profile selected and tags -> create steps from profile",
+            "targetStep": "\/api\/3\/workflow_steps\/0d3006df-de56-40d9-bae8-15c1b0962877",
+            "sourceStep": "\/api\/3\/workflow_steps\/4612e720-ecf9-412d-ac74-3d52cc4a872c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "06093104-af2e-45a8-b42e-27238b3e5a61"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "prompt vars -> Find Device Method",
+            "targetStep": "\/api\/3\/workflow_steps\/c34d568b-6fb5-4c35-996d-40b85848203b",
+            "sourceStep": "\/api\/3\/workflow_steps\/40341082-8f74-4e36-97f0-7d9724a06dc8",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f732c798-a17a-40f3-9714-1706738021c1"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "rungroup vars -> create rungroup",
+            "targetStep": "\/api\/3\/workflow_steps\/a8fc2d0f-208b-46e0-8627-547fbff54511",
+            "sourceStep": "\/api\/3\/workflow_steps\/9bf29c91-3618-4e79-b080-169272e975f2",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "70f1babc-bd31-4479-8074-1676999829da"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "select profile -> profile selected",
+            "targetStep": "\/api\/3\/workflow_steps\/4612e720-ecf9-412d-ac74-3d52cc4a872c",
+            "sourceStep": "\/api\/3\/workflow_steps\/5c8a21ba-d142-4f84-8bb8-3afb4e9c0efe",
+            "label": "Ok",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "1b52a4c5-ed82-4037-b34c-0f594636cd97"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> find managers",
+            "targetStep": "\/api\/3\/workflow_steps\/a1904a8f-a763-491e-852f-190005e9bb0c",
+            "sourceStep": "\/api\/3\/workflow_steps\/e9fd0f8a-0754-4bb6-9ed4-31c28b637d0a",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f21e43d7-f421-427c-8203-1d2d61136854"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "wait for device ready -> ready timeout",
+            "targetStep": "\/api\/3\/workflow_steps\/67b07e63-f862-49be-b9b0-72a9d7f58c5f",
+            "sourceStep": "\/api\/3\/workflow_steps\/25d9700a-94d3-4c91-bbce-7017a56fb1cf",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "ef688c48-bbcc-4878-a5e7-8ce7e591c225"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "wait for device ready -> rungroup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/9bf29c91-3618-4e79-b080-169272e975f2",
+            "sourceStep": "\/api\/3\/workflow_steps\/25d9700a-94d3-4c91-bbce-7017a56fb1cf",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "3f74c8f1-5c4d-4bf8-b324-9be8845e7e20"
+        }
+    ],
+    "groups": [
+        {
+            "@type": "WorkflowGroup",
+            "name": "Details",
+            "description": "Prompt the user to provide a list of devices to find, if not already running, and add this profile. \n\nIf selected, wait for the device to go to *Ready* which is controlled by the device going in and out of reviewing while checking the steps. This process currently has a 15 min timeout if the preparation takes too long for the device to go to ready.",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "140",
+            "left": "60",
+            "height": "194",
+            "width": "497",
+            "uuid": "5e5146db-fc4b-425b-afb2-800e118dc2b4",
+            "recordTags": []
+        }
+    ],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": true,
+    "uuid": "e0a31c10-da74-4dbd-954c-c5bb57b08d89",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "ztpfAutomationAction",
+        "ztpfDevice"
+    ]
+}

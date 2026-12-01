@@ -24,10 +24,10 @@ The payload below shows every supported option with placeholder values, ready to
 step_data:
   system_status:
     step_number: 1        # select the step by ONE of:
-    step_name: ""         #   step_number, step_name, action_id,
-    action_id: ""         #   action_name, or action_uuid
-    action_name: ""
-    action_uuid: ""
+    step_name: ""         #   step_number within the profile
+    action_id: ""         #   action_id is teh simple ID of the action that can change on export/import.
+    action_name: ""       #   action_name
+    action_uuid: ""       #   action_uuid does not change on export/import.
     rungroup_id: ""       # optional: defaults to the current run group
     revision_back: 1      # optional: read the step's data from a previous revision
     path: output.text     # the step field to read

@@ -525,7 +525,9 @@
             "name": "return",
             "description": null,
             "arguments": {
-                "output": "{%- set step_names = [\n    'del_ztpfTemplate',\n    'del_ztpfMetadataSource',\n    'del_ztpfMetadataDevice',\n    'del_ztpfDevice',\n    'del_ztpfDeviceAutomationStep',\n    'del_ztpfAutomationProfileStep',\n    'del_ztpfAutomationProfile',\n    'del_ztpfAutomationAction'\n] -%}\n{%- set defined_steps = {} -%}\n{%- for name in step_names -%}\n    {#- always create the entry, unpopulated defaults to None -#}\n    {%- do defined_steps.update({name: none}) -%}\n    {%- if vars.steps[name] is defined and vars.steps[name] not in ['', none] -%}\n        {%- do defined_steps.update({name: vars.steps[name]|length}) -%}\n    {%- endif -%}\n{%- endfor -%}\n{{defined_steps}}"
+                "parms": "{{vars.input.params}}",
+                "output": "{%- set step_names = [\n    'del_ztpfTemplate',\n    'del_ztpfMetadataSource',\n    'del_ztpfMetadataDevice',\n    'del_ztpfDevice',\n    'del_ztpfDeviceAutomationStep',\n    'del_ztpfAutomationProfileStep',\n    'del_ztpfAutomationProfile',\n    'del_ztpfAutomationAction'\n] -%}\n{%- set defined_steps = {} -%}\n{%- for name in step_names -%}\n    {#- always create the entry, unpopulated defaults to None -#}\n    {%- do defined_steps.update({name: none}) -%}\n    {%- if vars.steps[name] is defined and vars.steps[name] not in ['', none] -%}\n        {%- do defined_steps.update({name: vars.steps[name]|length}) -%}\n    {%- endif -%}\n{%- endfor -%}\n{{defined_steps}}",
+                "status": "{{vars.return_status}}"
             },
             "status": null,
             "top": "400",
@@ -539,7 +541,8 @@
             "name": "setup vars",
             "description": null,
             "arguments": {
-                "ids": "{{vars.input.params['recursive_payload']}}"
+                "ids": "{{vars.input.params['recursive_payload']}}",
+                "return_status": "{{globalVars.ztpf_return_status_default}}"
             },
             "status": null,
             "top": "40",

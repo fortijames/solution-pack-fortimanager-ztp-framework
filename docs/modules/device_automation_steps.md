@@ -70,7 +70,7 @@ The status field drives the whole framework. Each transition can fire a trigger:
 | Output Markdown | Rich Text | No | Rendered markdown output. |
 | Output HTML | HTML | No | Rendered HTML output. |
 | Output JSON | Object | No | Rendered JSON output. |
-| Output Status | Picklist | No | OK, Exceptions Found, or Incomplete — set by evaluating the action's Output Status Template. |
+| Output Status | Picklist | No | OK, Exceptions Found, or Incomplete — set by evaluating the action's Output Status Template. See [Output Status Template](./automation_actions.md#output-status-template). |
 | Output Status Message | Rich Text | No | Message produced by the output status evaluation. |
 | **Waiting** | | | |
 | Step Waiting | Checkbox | No | True while the step is waiting for a wait check to return. |

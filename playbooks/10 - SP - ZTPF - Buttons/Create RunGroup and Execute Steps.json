@@ -22,7 +22,8 @@
             "arguments": {
                 "arguments": {
                     "tags": "{{vars.user_tags|join(\",\")}}",
-                    "device_ids": "{{vars.input.records|json_query('[].id')}}"
+                    "device_ids": "{{vars.input.records|json_query('[].id')}}",
+                    "scheduled_timestamp": "{{vars.scheduled_time_epoch}}"
                 },
                 "apply_async": false,
                 "step_variables": [],
@@ -31,7 +32,7 @@
                 "workflowReference": "\/api\/3\/workflows\/74daec60-01f3-4df9-af50-4a5ff3c8c3e6"
             },
             "status": null,
-            "top": "280",
+            "top": "260",
             "left": "40",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
@@ -70,6 +71,7 @@
             "description": null,
             "arguments": {
                 "user_tags": "{%- set tags = [] -%}\n\n{%- set pickFromExistingTags  = vars.steps.select_profile.input.pickFromExistingTags -%}\n{%- set addTags = vars.steps.select_profile.input.tags -%}\n\n\n{%- if pickFromExistingTags -%}\n  {%- for t in pickFromExistingTags -%}\n    {%- do tags.append(t) -%}\n  {%- endfor -%}\n{%- endif -%}\n\n{%- if addTags  -%}\n  {%- for t in addTags.replace(' ',',').split(',') -%}\n    {%- do tags.append(t) -%}\n  {%- endfor -%}\n{%- endif -%}\n\n{{tags|unique|sort}}",
+                "scheduled_time": "{{vars.steps.select_profile.input.scheduledTime}}",
                 "profile_selected": "{{vars.profile.records\n  | json_query('[?_option==`{}`]'\n    .format(vars.steps.select_profile.input.profile)\n)\n}}"
             },
             "status": null,
@@ -78,6 +80,20 @@
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "63d4b272-3dc2-4999-89b1-2575018476b6"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "rungroup vars",
+            "description": null,
+            "arguments": {
+                "scheduled_time_epoch": "{%- if vars.scheduled_time -%}{{arrow.get(vars.scheduled_time).int_timestamp}}\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "320",
+            "left": "520",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "fd9e0e5e-9ab3-4b89-84d1-93ab600ace50"
         },
         {
             "@type": "WorkflowStep",
@@ -98,7 +114,7 @@
                                 "dataType": "text",
                                 "formType": "text",
                                 "required": false,
-                                "_expanded": true,
+                                "_expanded": false,
                                 "defaultValue": null,
                                 "_previousName": "",
                                 "visibilityQuery": {
@@ -146,6 +162,32 @@
                                 "useRecordFieldDefault": false,
                                 "_addRequiredConditions": false,
                                 "_addVisibilityConditions": true
+                            },
+                            {
+                                "name": "scheduledTime",
+                                "type": "integer",
+                                "label": "Scheduled Time",
+                                "title": "Date\/Time Field",
+                                "usable": true,
+                                "tooltip": "Set Scheduled Time on the Run Group",
+                                "dataType": "datetime",
+                                "formType": "datetime",
+                                "required": false,
+                                "_expanded": true,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "searchable": true,
+                                "templateUrl": "app\/components\/form\/fields\/datetime.html",
+                                "defaultValue": null,
+                                "_previousName": "",
+                                "playbookField": true,
+                                "lengthConstraint": false,
+                                "allowedEncryption": false,
+                                "allowedGridColumn": true,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false
                             }
                         ]
                     }
@@ -290,13 +332,23 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "profile selected and tags -> create run group",
-            "targetStep": "\/api\/3\/workflow_steps\/35405646-59a8-4e74-9a70-be1306a0cb4a",
+            "name": "profile selected and tags -> rungroup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/fd9e0e5e-9ab3-4b89-84d1-93ab600ace50",
             "sourceStep": "\/api\/3\/workflow_steps\/63d4b272-3dc2-4999-89b1-2575018476b6",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "d2024df4-4585-48de-87d2-afc3f9082545"
+            "uuid": "ee3633c4-34f7-4131-827b-5a1255eb675e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "rungroup vars -> create run group",
+            "targetStep": "\/api\/3\/workflow_steps\/35405646-59a8-4e74-9a70-be1306a0cb4a",
+            "sourceStep": "\/api\/3\/workflow_steps\/fd9e0e5e-9ab3-4b89-84d1-93ab600ace50",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f4aedd54-aa31-49df-a4e4-6a0b3db81e13"
         },
         {
             "@type": "WorkflowRoute",

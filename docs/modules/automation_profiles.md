@@ -16,7 +16,8 @@ An Automation Profile is a named, ordered automation recipe — such as onboardi
 
 A profile is applied to a device in one of two ways:
 
- * **Manually** — from a Device record, the `Add Steps to Device from Profile` button prompts for a profile, copies its steps onto the device, and creates a [Run Group](./run_groups.md) to execute them.
+ * **Manually, from the device** — from a Device record, the `Add Profile Steps to Device from Device Record` button prompts for a profile and run options — including an optional scheduled time — waits for the device to be ready, copies the profile's steps onto the device, and can create a [Run Group](./run_groups.md) to execute them.
+ * **Manually, from the profile** — from a Profile record, the `Add Profile Steps to Devices from Profile Record` button finds the target devices by selecting a Manager or by entering device names, confirms the device list, and applies the profile's steps to them with the same run options, including the optional scheduled time.
  * **Automatically** — a [Manager Automation Profile Rules](./manager_automation_profile_rules.md) record watches devices on a Manager and assigns the profile when a device matches its search criteria.
 
 When a profile is applied, its steps are not run directly. The runtime copy of each step is created as a [Device Automation Step](./device_automation_steps.md) on the device, which then executes through the normal step queue. This keeps the profile reusable across any number of devices.

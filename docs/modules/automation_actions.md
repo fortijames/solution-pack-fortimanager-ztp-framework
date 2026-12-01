@@ -70,7 +70,7 @@ Actions are dispatched by the generic `> device step (Running)` trigger: it look
 | Output Template Markdown | Text Area | No | Jinja template that renders the step's Output Markdown field from the raw step output. |
 | Output Template HTML | Text Area | No | Jinja template that renders the step's Output HTML field from the raw step output. |
 | Output Template JSON | Text Area | No | Jinja template that renders the step's Output JSON field from the raw step output. |
-| Output Status Template | Text Area | No | Jinja template that renders YAML — for example `exception: true` with a message — evaluated to set the step's Output Status. |
+| Output Status Template | Text Area | No | Jinja template rendered when the step finishes; its YAML output sets the step's Output Status and can fail or abort the step. Defaults to `exception: false` with the message `No exceptions found.`. See [Output Status Template](#output-status-template) below. |
 | Output to Metadata Record Template | Text Area | No | Jinja template that renders YAML to create or update Device Metadata records from the step output. |
 | **Examples** | | | |
 | Example Jinja Vars | Object | No | Sample jinja_vars used to produce the example render. |
@@ -80,6 +80,71 @@ Actions are dispatched by the generic `> device step (Running)` trigger: it look
 | Automation Profile Steps | Related Records (`ztpf_automation_profile_steps`) | — | Profile steps that select this action. |
 | Device Automation Steps | Related Records (`ztpf_device_automation_steps`) | — | Device steps that have run this action. |
 | id, createDate, createUser, modifyDate, modifyUser | System | — | System-managed record details shown on the record's Details tab. |
+
+## Output Status Template
+
+When a [Device Automation Step](./device_automation_steps.md) finishes, the framework renders the action's Output Status Template and reads the result as YAML to report the step's outcome. The template is Jinja and renders with the same context the action payload had — device, manager, and metadata data (`record.*`), Data Source results (`data.<datakey>`), the step's inputs (`input.*`), and the rendered `{{template}}`. The context is the snapshot stored on the step when it ran, so Data Sources are not queried again; the one addition is `output`, the raw output the step just produced.
+
+If the step already ended in `Fail` — for example its playbook errored before producing output — the rendering is skipped entirely.
+
+The shape of `output` depends on the action's Type:
+
+| Action Type | `output` holds |
+| ----------- | -------------- |
+| DeviceDB, PolicyDB, Remote CLI, Remote TCL Script | `output.task` (the FortiManager script task result) and `output.log` (the fetched script log). |
+| Install Device Config | `output.task` (the install task result). |
+| Upgrade Device Firmware | `output.create_task` (the firmware upgrade task response). |
+| Proxy API | `output.step_data_config` (the rendered request) and `output.step_data` (the API response). |
+| Collect Artifacts | `output.script` (the collection script). |
+| Diff Step Output | `output.step_data_config`, `output.step_data`, and `output.diff`. |
+| Validate Data | `output.step_data` (the validated results). |
+
+### YAML entries
+
+The rendered YAML supports the following entries; all are optional.
+
+| Entry | Type | What it does |
+| ----- | ---- | ------------ |
+| `exception` | Boolean | `true` sets the step's Output Status to `Exceptions Found` instead of `OK`. It does not change the step's status and combines freely with the other entries. |
+| `message` | String | Text stored in the step's Output Status Message. |
+| `fail` | Boolean | `true` marks the step `Fail`. The device's remaining queued steps are cancelled and the run group moves to `Reviewing`. |
+| `abort` | Boolean | `true` marks the step `Abort`; as with `fail`, the device's remaining queued steps are cancelled. |
+| `status` | String | Sets the step's status to a Device Automation Step status: `New`, `Preparing`, `Input Needed`, `Ready`, `Queued`, `Running`, `Waiting`, `Waiting Check`, `Waiting Timer`, `Cancel`, `Complete`, `Fail`, or `Abort` (see [Status](./device_automation_steps.md#status)). Applied last, so it is ignored when `fail` or `abort` was set. |
+
+The entries are evaluated in a fixed order:
+
+1. If the rendered YAML is empty — the template produced nothing usable — the step is marked `Fail` with Output Status `Incomplete` and the message `Output Status YAML Null. See administrator.`
+2. `exception` is evaluated first and is independent of the remaining entries.
+3. `fail` is evaluated next and wins over `abort` and `status`.
+4. `abort` follows and wins over `status`.
+5. `status` applies only when neither `fail` nor `abort` was set.
+
+When the step closes, its final status resolves to `Complete`, `Fail`, or `Abort` — a `status` value other than those is normalized to `Complete` as the run's post-run processing closes the step. (The `Re-Render Output on Completed Step` button re-runs this rendering directly and keeps the rendered status.)
+
+### Example
+
+The shipped default reports a clean result for every step:
+
+```yaml
+exception: false
+message: No exceptions found.
+```
+
+The following template reports a good status when the script log is clean, and a bad one — with `fail` — when the log shows errors:
+
+```jinja
+{%- set log = output.log | default('') | lower -%}
+{%- if 'error' in log or 'fail' in log -%}
+exception: true
+fail: true
+message: The script log reports errors - review the step's Output Text.
+{%- else -%}
+exception: false
+message: Script finished with no errors in the log.
+{%- endif -%}
+```
+
+A step that renders the bad branch ends `Fail` with Output Status `Exceptions Found`, carries the message on its Output Status Message, and its device's remaining queued steps are cancelled.
 
 ## Working with Actions
 
