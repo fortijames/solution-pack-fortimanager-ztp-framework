@@ -149,11 +149,13 @@ A step that renders the bad branch ends `Fail` with Output Status `Exceptions Fo
 ## Working with Actions
 
  * `Script Help` — helps build the action script using its linked Data Sources.
- * `Build with Jinja Editor` — opens the Jinja editor with record data loaded to build the script.
+ * `Build with Jinja Editor` — opens the Jinja editor with the record's test data loaded to build the script.
  * `Render Jinja Script` — renders the script payload so it can be reviewed before use.
  * `Run Example Script Payload` — runs the payload to produce example output.
  * `Re-Render Example Script` — regenerates the example render.
  * `Delete Example Data` — clears the example data fields on the record.
+
+> The Automation Action detail layout no longer opens with the Action Settings tab expanded. A `DEBUG FIELDS` tab appears only on records whose name contains `DEBUGME` and shows every field in an editable form for troubleshooting.
 
 ## Modules
 

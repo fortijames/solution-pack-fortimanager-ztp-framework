@@ -27,6 +27,32 @@
                         "description": "Find Devices by Name. Enter as new lines or commas separated. \n\n*This form will timeout in 15 minutes*",
                         "inputVariables": [
                             {
+                                "name": "anyManager",
+                                "type": "boolean",
+                                "label": "Any Manager",
+                                "title": "Checkbox",
+                                "usable": true,
+                                "tooltip": "Look for devices in any manager",
+                                "dataType": "checkbox",
+                                "formType": "checkbox",
+                                "required": false,
+                                "_expanded": false,
+                                "mmdUpdate": true,
+                                "collection": false,
+                                "searchable": true,
+                                "templateUrl": "app\/components\/form\/fields\/checkbox.html",
+                                "defaultValue": true,
+                                "_previousName": "",
+                                "playbookField": true,
+                                "lengthConstraint": false,
+                                "allowedEncryption": false,
+                                "allowedGridColumn": true,
+                                "requiredCondition": "notrequired",
+                                "jinjaExpressionView": true,
+                                "useRecordFieldDefault": false,
+                                "_addRequiredConditions": false
+                            },
+                            {
                                 "name": "manager",
                                 "type": "array",
                                 "label": "Manager",
@@ -41,7 +67,7 @@
                                 "mmdUpdate": true,
                                 "collection": false,
                                 "dataSource": [],
-                                "isMultiple": false,
+                                "isMultiple": true,
                                 "searchable": false,
                                 "moduleField": "ztpfManagers",
                                 "templateUrl": "app\/components\/form\/fields\/dynamicList.html",
@@ -49,13 +75,28 @@
                                 "_previousName": "manager",
                                 "playbookField": true,
                                 "displayTemplate": "%7B%7B%20itemValue%20%7D%7D",
+                                "visibilityQuery": {
+                                    "sort": [],
+                                    "limit": 30,
+                                    "logic": "AND",
+                                    "filters": [
+                                        {
+                                            "type": "primitive",
+                                            "field": "anyManager",
+                                            "value": true,
+                                            "operator": "neq",
+                                            "_operator": "neq"
+                                        }
+                                    ]
+                                },
                                 "lengthConstraint": true,
                                 "allowedEncryption": false,
                                 "allowedGridColumn": false,
                                 "requiredCondition": "notrequired",
                                 "jinjaExpressionView": true,
                                 "useRecordFieldDefault": false,
-                                "_addRequiredConditions": false
+                                "_addRequiredConditions": false,
+                                "_addVisibilityConditions": true
                             },
                             {
                                 "name": "deviceNames",
@@ -352,7 +393,7 @@
             "name": "manager_uuids_selected",
             "description": null,
             "arguments": {
-                "manager_uuids": "{%- set ret = [] -%}\n{%- set manager_records = vars.steps.find_managers -%}\n{%- set managers_selected = [ \n  vars.steps.add_profile_prompt.input.manager \n] -%}\n\n{%- for m in manager_records -%}\n  {%- if m.name in managers_selected  -%}\n    {%- do ret.append(m[\"@id\"]) -%}\n  {%- endif -%}\n{%- endfor -%}\n\n{{ret}}"
+                "manager_uuids": "{%- set ret = [] -%}\n{%- set anyManager = \nvars.steps.add_profile_prompt.input.anyManager -%}\n{%- set manager_records = vars.steps.find_managers -%}\n{%- set managers_selected = [ \n  vars.steps.add_profile_prompt.input.manager\n] -%}\n\n{%- if not anyManager  -%}\n  {%- for m in manager_records -%}\n    {%- if m.name in managers_selected[0]  -%}\n      {%- do ret.append(m[\"@id\"]) -%}\n    {%- endif -%}\n  {%- endfor -%}\n{%- else -%}\n  {%- set ret = manager_records|json_query('[][\"@id\"][0]') -%}\n{%- endif -%}\n\n{{ret}}"
             },
             "status": null,
             "top": "140",
@@ -428,7 +469,7 @@
                 "input": {
                     "schema": {
                         "title": "Select Automation Profile and Run Options",
-                        "description": "1. Confirm Devices Below should get the Profile **{{vars.input.records[0].name}}**. \n2. Optionally create a run group, with tags, and execute steps **after** the device moves to the status `Ready` indicating the steps have completed the preparation steps. \n3. Monitor the Device Status during the automation process. \n\n*This prompt will timeout in 15 minutes*\n\n## Device List\n\n| Manager | ADOM | Device | Serial | \n| --           | --         | --         | --       |\n{%- for d in vars.steps.find_devices %}\n| {{d.ztpfManagers.name}} | {{d.adom}} | {{d.name}} | {{d.serial}} |\n{%- endfor %}",
+                        "description": "1. Confirm Devices Below should get the Profile **{{vars.input.records[0].name}}**. \n2. Optionally create a run group, with tags, and execute steps **after** the device moves to the status `Ready` indicating the steps have completed the preparation steps. \n3. Monitor the Device Status during the automation process. \n\n*This prompt will timeout in 15 minutes*\n\n## Device List\n\n{%- set raw = vars.find_device_names %}\n{%- if raw is string %}\n  {%- set names = raw | replace('[','') | replace(']','') | replace(\"'\",'') | replace('\"','') | replace('\\n',',') | split(',') %}\n{%- else %}\n  {%- set names = raw -%}\n{%- endif %}\n| Input Device | ID | Manager | ADOM | Serial |\n| -- | -- | -- | -- | -- | \n{%- for n in names %}\n  {%- set nm = n | string | trim %}\n  {%- if nm %}\n    {%- set matches = vars.steps.find_devices | selectattr('name', 'equalto', nm) | list %}\n    {%- if matches %}\n      {%- for d in matches %}\n| {{ nm }} | {{ d.id }} | {{ d.ztpfManagers.name if d.ztpfManagers else '' }} | {{ d.adom }} | {{ d.serial }} |\n      {%- endfor %}\n    {%- else %}\n| **{{ nm }}** | - | - | - | - |\n    {%- endif %}\n  {%- endif %}\n{%- endfor %}",
                         "inputVariables": [
                             {
                                 "name": "createRunGroupAndExecuteSteps",

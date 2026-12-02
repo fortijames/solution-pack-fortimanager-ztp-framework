@@ -455,7 +455,7 @@
                                                 "visible": true
                                             },
                                             "icon": "icon icon-settings",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
@@ -936,6 +936,51 @@
                                             "icon": "fa fa-align-left",
                                             "show": false,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG FIELDS",
+                                            "active": 0,
+                                            "icon": "fa fa-bug",
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "name",
+                                                        "operator": "like",
+                                                        "_operator": "like",
+                                                        "value": "%DEBUGME%",
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            },
+                                            "show": true,
+                                            "visible": true,
+                                            "widget": {
+                                                "type": "rows",
+                                                "config": {
+                                                    "wid": "e09bfdc3-8c60-4020-992d-d26df1522206",
+                                                    "rows": [
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableForm",
+                                                                            "config": {
+                                                                                "wid": "5013dc41-9f10-47c7-b455-af3aa39a7385"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "wid": "feef9209-58b9-4677-aab9-ef6f1d1e196b"
+                                                        }
+                                                    ]
+                                                }
+                                            }
                                         }
                                     ]
                                 }

@@ -3,6 +3,18 @@
 
 # What's New
 
+Release 2.0.64
+
+This release reworks how a device reset behaves and sharpens the find-devices flow when applying a profile from a profile record. 
+
+- Replaced the `Reset Device ZTPF Status` button with `Reset Device ZTPF and Review`. The button still clears the device's `ztpfRunning` flag and collected artifacts, and it now moves the device to the `Reviewing` status instead of `Ok`, so a reset sends the device to review rather than silently marking it clean. 
+- The `Add Profile Steps to Devices from Profile Record` button gains an `Any Manager` checkbox, checked by default, that searches the entered device names across every manager. Unchecking it reveals a Manager picker, now multi-select, to scope the search to the chosen managers. 
+- The same button's confirmation list now reports each requested device name by name with the matched record's ID, Manager, ADOM, and serial, and flags input names that matched no device before you apply the profile. 
+- The `Get Metadata Source Data on Device` wizard prompt now holds for 15 minutes before timing out (was 1 minute). 
+- The `> run metadata source with data` function no longer aborts when the FortiManager Proxy API call fails; the error response flows to the source's processing instead. 
+- Automation Action records no longer open with the Action Settings tab expanded, and a `DEBUG FIELDS` tab appears only when the action's name contains `DEBUGME`, exposing every field in an editable form for troubleshooting. 
+- The Run Group detail layout shows the record's last-modified time beside the run statistics. 
+
 Release 2.0.63
 
 This release reworks how profiles are applied to devices and extends scheduled runs to the run group button. 

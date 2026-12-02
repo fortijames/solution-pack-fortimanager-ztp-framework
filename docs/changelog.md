@@ -2,6 +2,16 @@
 |--------------------------------------------|
 
 # Change Log
+ - 20261202 (2.0.64)
+   - Replace the `Reset Device ZTPF Status` button with `Reset Device ZTPF and Review`: the button clears `ztpfRunning` and `ztpfArtifacts` and sets the device status to `Reviewing` instead of `Ok`. 
+   - Add an `Any Manager` checkbox (default checked) to the `Add Profile Steps to Devices from Profile Record` find-device prompt: checked, the entered device names are searched across every manager; unchecked, the Manager picker (now multi-select) scopes the search to the chosen managers. 
+   - Rework the confirm prompt's device list on `Add Profile Steps to Devices from Profile Record`: list each input name with its matched device ID, Manager, ADOM, and serial, and flag input names that matched no device. 
+   - Extend the `Get Metadata Source Data on Device` prompt timeout from 1 to 15 minutes and note the timeout in the prompt text. 
+   - Set `ignore_errors` on the `> run metadata source with data` function's FortiManager Proxy API step so a proxy failure no longer aborts the source run; the error response flows to the source's processing. 
+   - Update the Automation Action detail layout: the Action Settings tab no longer expands by default, and a conditional `DEBUG FIELDS` tab appears only when the action's name contains `DEBUGME`. 
+   - Show `modifyDate` on the Run Group detail layout beside the run statistics. 
+   - Rename the Jinja Editor prompt to `Test Data for your Jinja Editor` and describe the trigger on the button's playbook. 
+
  - 20261121-20261201 (2.0.63)
    - Replace the Add Steps to Device from Profile button with two buttons: Add Profile Steps to Device from Device Record selects a profile and run options from a Device record, and Add Profile Steps to Devices from Profile Record finds devices by Manager or by device names and applies the profile's steps to them. 
    - Add the optional Scheduled Time prompt to the Create RunGroup and Execute Steps button, holding the run in `Scheduled` until that time. 
