@@ -20,7 +20,7 @@ When a device is removed from, or moved to another Manager, the record is retain
 
 The `Metadata` field aggregates the device's per-device values for use in Jinja scripts and can be synchronized to FortiManager variables. It is maintained by [Device Metadata](./device_metadata.md) records and playbook automation and should not be edited directly, as the flow of data can be impacted.
 
-While automation is running, `ztpfRunning` marks the device as active and `ztpfArtifacts` holds runtime data for the current run.
+While automation is running, `ztpfRunning` marks the device as active and `ztpfArtifacts` holds runtime data for the current run, including the expected step count (`TotalSteps`) that holds the device in `Reviewing` until every expected step is `Ready`.
 
 ## Fields
 
@@ -53,7 +53,7 @@ While automation is running, `ztpfRunning` marks the device as active and `ztpfA
 | Metadata Records | Related Records (`ztpf_metadata_devices`) | — | The individual key/value records behind the Metadata field. |
 | **Runtime** | | | |
 | ztpfRunning | Checkbox | No | True while ZTPF is actively running steps in the queue for this device. |
-| ztpfArtifacts | Object | No | ZTPF data while running on this device. |
+| ztpfArtifacts | Object | No | ZTPF data while running on this device, including the expected step count (`TotalSteps`) used by the review trigger. |
 | **Related Records** | | | |
 | Automation Steps | Related Records (`ztpf_device_automation_steps`) | — | The runtime steps for this device. |
 | Run Groups | Related Records (`ztpf_run_groups`) | — | Run groups this device has been queued into. |
@@ -66,10 +66,11 @@ Devices expose different actions depending on the dashboard or view, such as the
 
 ![](../res/modules/devices-metadata-manager.png)
 
- * `Add Steps from Profile` — prompts for an Automation Profile and copies its steps onto the device.
+ * `Add Profile Steps to Device from Device Record` — prompts for an Automation Profile and run options, and copies the profile's steps onto the device.
  * `Add Action` — adds a single action as a device step.
  * `Create Run Group and Queue Steps` — queues the device's pending steps into a new [Run Group](./run_groups.md) and starts execution.
  * `Synch DVMDB Data` — refreshes the device's Source Data and related fields from the Manager.
+ * `Reset Device ZTPF and Review` — for a device that has stalled: sets it to `Reseting`, clears `ztpfRunning` and `ztpfArtifacts`, and re-reviews its steps.
 
 ![](../res/modules/devices-summary-actions.png)
 

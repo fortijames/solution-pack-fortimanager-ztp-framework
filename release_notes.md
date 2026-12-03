@@ -3,6 +3,16 @@
 
 # What's New
 
+Release 2.0.65
+
+This release adds device reset tooling and readiness tracking. 
+
+- New `Reseting` device status and a `> reset ztpf status on a device` function that clears `ztpfRunning`, resets `ztpfArtifacts`, and re-reviews the devices; the `Reset Device ZTPF and Review` button and the `Delete Device Automation Step Record` button now use it. 
+- Device readiness is tracked with `ztpfArtifacts.TotalSteps`: steps added from a profile raise the expected count, and the device holds in `Reviewing` until every step is `Ready` and the count is met. 
+- The playbook global variables (`ztpf_running_triggerkey_idx`, `ztpf_return_status_default`) ship with the solution pack again. 
+- Added the C3 Charts Beta widget to the bundled widget list. 
+- Restored the FMG API Admin prerequisite instructions lost in 2.0.64. 
+
 Release 2.0.64
 
 This release reworks how a device reset behaves and sharpens the find-devices flow when applying a profile from a profile record. 

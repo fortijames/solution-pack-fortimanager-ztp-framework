@@ -70,7 +70,7 @@ Each module also has its own page below. The [Modules](./modules.md) reference i
 
 | Picklist | Description |
 | -------- | ----------- |
-| `ztpfStatus` | Overall record status (Ok, Updating, Pending, Failed, Running, Ready, Reviewing, Disabled, Deleted). |
+| `ztpfStatus` | Overall record status (Ok, Updating, Pending, Failed, Running, Ready, Reviewing, Reseting, Disabled, Deleted). |
 | `ztpfAdminStatus` | Enabled or Disabled state for framework records. |
 | `ztpfRunGroupsStatus` | Run Group statuses (New, Scheduled, Running, Complete, Fail Detected, Reviewing, Abort Detected). |
 | `ztpfDeviceStepStatus` | Device Automation Step statuses (Queued, Running, Preparing, Waiting, Complete, Fail, Cancel, Abort, and more). |

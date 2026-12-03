@@ -33,7 +33,7 @@
                     "tags": "{{vars.tags|join(\",\")}}",
                     "stepARGS": "{{vars.item.stepARGS}}",
                     "action_id": "{{vars.item.ztpfAutomationActions.id}}",
-                    "device_id": "{{vars.input.params['device_id']}}",
+                    "device_id": "{{vars.device_id}}",
                     "step_name": "{{vars.item.name}}",
                     "jinja_vars": "{{vars.steps.get_jinja_vars.output}}"
                 },
@@ -44,11 +44,44 @@
                 "workflowReference": "\/api\/3\/workflows\/6839c219-b88a-413c-9cdd-e38b0b764163"
             },
             "status": null,
-            "top": "360",
-            "left": "640",
+            "top": "520",
+            "left": "780",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "3a61793e-cab9-4d54-8d60-e1b1212ae277"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find device",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "id",
+                            "value": "{{vars.device_id}}",
+                            "operator": "eq",
+                            "_operator": "eq"
+                        }
+                    ],
+                    "__selectFields": [
+                        "ztpfArtifacts"
+                    ]
+                },
+                "module": "ztpf_devices?$limit=1",
+                "checkboxFields": true,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "300",
+            "left": "1080",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "6cdb0ddf-eccc-4441-b7df-7e29f44b789e"
         },
         {
             "@type": "WorkflowStep",
@@ -63,7 +96,7 @@
                         {
                             "type": "primitive",
                             "field": "id",
-                            "value": "{{vars.input.params['profile_id']}}",
+                            "value": "{{vars.profile_id}}",
                             "operator": "eq",
                             "_operator": "eq"
                         }
@@ -78,8 +111,8 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "40",
-            "left": "340",
+            "top": "140",
+            "left": "480",
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
             "group": null,
             "uuid": "1e5f4119-af4b-40b2-88e2-4d24d57b1aa8"
@@ -129,8 +162,8 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "40",
-            "left": "640",
+            "top": "140",
+            "left": "780",
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
             "group": null,
             "uuid": "e824c2a3-536e-42db-b3db-babbbc71f12c"
@@ -141,7 +174,7 @@
             "description": null,
             "arguments": {
                 "arguments": {
-                    "device_id": "{{vars.input.params['device_id']}}"
+                    "device_id": "{{vars.device_id}}"
                 },
                 "apply_async": false,
                 "step_variables": [],
@@ -150,8 +183,8 @@
                 "workflowReference": "\/api\/3\/workflows\/7b1c12a7-a422-45f4-87e4-96f01a4c03f2"
             },
             "status": null,
-            "top": "280",
-            "left": "640",
+            "top": "440",
+            "left": "780",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "e9eb657e-a1d1-4c5e-897f-fcf4e3281e69"
@@ -162,8 +195,8 @@
             "description": null,
             "arguments": [],
             "status": null,
-            "top": "40",
-            "left": "940",
+            "top": "140",
+            "left": "1080",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "11c7a6e6-6739-4ee2-a5a4-0f7184a992da"
@@ -176,8 +209,8 @@
                 "profile_steps": "{{vars.steps.find_profile_steps}}"
             },
             "status": null,
-            "top": "200",
-            "left": "640",
+            "top": "300",
+            "left": "780",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "dad6e39a-02ca-4945-a27b-2d3a69a8adf6"
@@ -200,12 +233,27 @@
         },
         {
             "@type": "WorkflowStep",
+            "name": "setup vars",
+            "description": null,
+            "arguments": {
+                "tags": "{%- if vars.input.params.tags -%}{{vars.input.params.tags.replace(',',' ').split(' ')}}\n{%- endif -%}",
+                "device_id": "{{vars.input.params['device_id']}}",
+                "profile_id": "{{vars.input.params['profile_id']}}"
+            },
+            "status": null,
+            "top": "40",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "38e580ab-4957-4a12-9efa-5709c1410da3"
+        },
+        {
+            "@type": "WorkflowStep",
             "name": "Start",
             "description": null,
             "arguments": {
                 "__triggerLimit": true,
                 "step_variables": {
-                    "tags": "{%- if vars.input.params.tags -%}{{vars.input.params.tags.replace(',',' ').split(' ')}}\n{%- endif -%}",
                     "input": {
                         "params": []
                     }
@@ -240,11 +288,49 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "120",
-            "left": "640",
+            "top": "220",
+            "left": "780",
             "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
             "group": null,
             "uuid": "4bf6f34f-d6c7-4666-9874-ebaa86ca3930"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update device ztpfArtifacts",
+            "description": null,
+            "arguments": {
+                "resource": {
+                    "ztpfArtifacts": "{{vars.ztpfArtifacts}}"
+                },
+                "operation": "Append",
+                "collection": "{{vars.steps.find_device[0]['@id']}}",
+                "__recommend": [],
+                "collectionType": "\/api\/3\/ztpf_devices",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                },
+                "step_variables": []
+            },
+            "status": null,
+            "top": "400",
+            "left": "1080",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "139e9f41-6397-476e-9e0d-4341eeecd69c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "ztpfArtifacts",
+            "description": null,
+            "arguments": {
+                "ztpfArtifacts": "{%- set countkey = \"TotalSteps\" -%}\n{%- set step_count = vars.profile_steps|length -%}\n{%- set ztpfArtifacts = \n  vars.steps.find_device[0].ztpfArtifacts or {}\n-%}\n\n{%- if countkey in ztpfArtifacts -%}\n  {%- do ztpfArtifacts.update({\n    countkey:ztpfArtifacts[countkey] + step_count\n  }) -%}\n{%- else -%}\n  {%- do ztpfArtifacts.update({\n    countkey:step_count\n  }) -%}\n{%- endif -%}\n\n{{ztpfArtifacts}}"
+            },
+            "status": null,
+            "top": "340",
+            "left": "1380",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "3b414d75-5a2c-482f-ba5a-e3605ef5b586"
         }
     ],
     "routes": [
@@ -257,6 +343,16 @@
             "isExecuted": false,
             "group": null,
             "uuid": "472f52e3-ef31-4fc6-a6c4-d9469a93d097"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find device -> ztpfArtifacts",
+            "targetStep": "\/api\/3\/workflow_steps\/3b414d75-5a2c-482f-ba5a-e3605ef5b586",
+            "sourceStep": "\/api\/3\/workflow_steps\/6cdb0ddf-eccc-4441-b7df-7e29f44b789e",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "8acbfbf7-22c1-4c25-9f22-d6200af0ebad"
         },
         {
             "@type": "WorkflowRoute",
@@ -290,23 +386,33 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "profile_steps -> get jinja_vars",
-            "targetStep": "\/api\/3\/workflow_steps\/e9eb657e-a1d1-4c5e-897f-fcf4e3281e69",
+            "name": "profile_steps -> find device",
+            "targetStep": "\/api\/3\/workflow_steps\/6cdb0ddf-eccc-4441-b7df-7e29f44b789e",
             "sourceStep": "\/api\/3\/workflow_steps\/dad6e39a-02ca-4945-a27b-2d3a69a8adf6",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "bb022b06-6d00-4b81-962f-4016215aa02f"
+            "uuid": "485983ab-b413-4d14-80aa-6c8749d8e3a6"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "Start -> find profile",
+            "name": "setup vars -> find profile",
             "targetStep": "\/api\/3\/workflow_steps\/1e5f4119-af4b-40b2-88e2-4d24d57b1aa8",
+            "sourceStep": "\/api\/3\/workflow_steps\/38e580ab-4957-4a12-9efa-5709c1410da3",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "83326e8c-ec3b-431b-affe-9b50e9c7961f"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> setup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/38e580ab-4957-4a12-9efa-5709c1410da3",
             "sourceStep": "\/api\/3\/workflow_steps\/ebcdd36e-76ee-454a-b5f3-4ad3182280d3",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "7c51defc-805b-4de2-8a2a-5aaa19228f08"
+            "uuid": "c50fbd49-0d58-48a9-b376-cc408a62040e"
         },
         {
             "@type": "WorkflowRoute",
@@ -327,6 +433,26 @@
             "isExecuted": false,
             "group": null,
             "uuid": "7502a081-07c3-42b0-89aa-da723b0bf23d"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update device ztpfArtifacts -> get jinja_vars",
+            "targetStep": "\/api\/3\/workflow_steps\/e9eb657e-a1d1-4c5e-897f-fcf4e3281e69",
+            "sourceStep": "\/api\/3\/workflow_steps\/139e9f41-6397-476e-9e0d-4341eeecd69c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "a42feae9-6224-4d61-b075-b84aa078944d"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "ztpfArtifacts -> update device ztpfArtifacts",
+            "targetStep": "\/api\/3\/workflow_steps\/139e9f41-6397-476e-9e0d-4341eeecd69c",
+            "sourceStep": "\/api\/3\/workflow_steps\/3b414d75-5a2c-482f-ba5a-e3605ef5b586",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f1a487c6-062f-4c01-838d-b8c0d796d4b9"
         }
     ],
     "groups": [
@@ -341,7 +467,7 @@
             "metadata": [],
             "reusable": false,
             "top": "120",
-            "left": "160",
+            "left": "60",
             "height": "101",
             "width": "391",
             "uuid": "65310eae-5a8a-4fb0-a1f4-c6b56d68ba2f",

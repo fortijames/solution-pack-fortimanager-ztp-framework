@@ -88,6 +88,7 @@ The status field drives the whole framework. Each transition can fire a trigger:
  * `ReRun Running Step` — re-runs a step that is stuck in Running.
  * `Re-Render Output on Completed Step` — regenerates the output fields of a completed step.
  * `Delete Step Payload` — clears the rendered payload from the step.
+ * `Delete Device Automation Step Record` — deletes the step record, then resets and re-reviews its device.
 
 ## Modules
 

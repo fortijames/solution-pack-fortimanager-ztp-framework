@@ -1,0 +1,256 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "> reset ztpf status on a device",
+    "aliasName": null,
+    "tag": null,
+    "description": "Process to reset the ZTPF process on a device record.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [
+        "device_ids"
+    ],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/517fb52d-36f5-4bac-a344-7d4599d7dec6",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/18d15b2b-933a-42b9-bd83-ce0eaccaaf8e",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "find devices",
+            "description": null,
+            "arguments": {
+                "when": "{{vars.device_ids}}",
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "id",
+                            "value": "{{vars.device_ids}}",
+                            "operator": "in",
+                            "_operator": "in"
+                        }
+                    ],
+                    "__selectFields": [
+                        "id"
+                    ]
+                },
+                "module": "ztpf_devices?$limit=5000",
+                "checkboxFields": true,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "140",
+            "left": "560",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "4c9ac2e7-5275-4b6c-9584-2bb976ee161a"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{{vars.steps.update_records}}",
+                "params": "{{vars.input.params}}",
+                "status": "{%- set ret = vars.return_status -%}\n{%- do ret.update({\n  \"message\":\"Updated \" ~ vars.steps.update_records|length ~ \" devices.\"\n}) -%}\n{{ret}}"
+            },
+            "status": null,
+            "top": "320",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "ebbd8af4-ce00-48b0-a251-fedefdea6783"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "setup vars",
+            "description": null,
+            "arguments": {
+                "unchecked": "false",
+                "device_ids": "{%- set in_field = vars.input.params['device_ids'] -%}\n{%- set ret = '' -%}\n\n{%- if in_field not in ['',None] -%}\n  {%- if in_field is sequence and in_field is not string -%}\n    {% set ret = in_field %}\n  {%- else -%}\n    {%- set cmt = in_field | regex_replace('[,\\n]+', ',') -%}\n    {%- set ret = cmt.split(',') | list -%}\n  {%- endif -%}\n{%- endif -%}\n\n{{ret}}",
+                "ztpfDefault": "{\n\"ztfGroup\":\"\",\n\"ztfGroup_id\":\"\",\n\"ztfGroup_fqid\":\"\",\n\"TotalSteps\":0\n}",
+                "return_status": "{{globalVars.ztpf_return_status_default}}"
+            },
+            "status": null,
+            "top": "40",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "c7f4e6ad-b76b-471f-9d49-e9cfa9afdb34"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "__triggerLimit": true,
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false
+            },
+            "status": null,
+            "top": "40",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "18d15b2b-933a-42b9-bd83-ce0eaccaaf8e"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update records",
+            "description": null,
+            "arguments": {
+                "when": "{{vars.steps.find_devices}}",
+                "for_each": {
+                    "item": "{{vars.steps.find_devices}}",
+                    "__bulk": true,
+                    "parallel": false,
+                    "condition": "",
+                    "batch_size": 100
+                },
+                "resource": {
+                    "status": "\/api\/3\/picklists\/6fa126de-d119-4afe-a42d-c35e826b72d9",
+                    "ztpfRunning": "{{vars.unchecked}}",
+                    "ztpfArtifacts": "{{vars.ztpfDefault}}"
+                },
+                "operation": "Append",
+                "collection": "{{vars.item['@id']}}",
+                "__recommend": [],
+                "collectionType": "\/api\/3\/ztpf_devices",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                },
+                "step_variables": []
+            },
+            "status": null,
+            "top": "220",
+            "left": "560",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "93599a23-8b45-4a3d-9925-12cf411ed4c8"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update records reviewing",
+            "description": null,
+            "arguments": {
+                "when": "{{vars.steps.find_devices}}",
+                "for_each": {
+                    "item": "{{vars.steps.find_devices}}",
+                    "__bulk": true,
+                    "parallel": false,
+                    "condition": "",
+                    "batch_size": 100
+                },
+                "resource": {
+                    "status": "\/api\/3\/picklists\/b34f5642-8c93-4c09-8c50-28c3941ec257"
+                },
+                "operation": "Append",
+                "collection": "{{vars.item['@id']}}",
+                "__recommend": [],
+                "collectionType": "\/api\/3\/ztpf_devices",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                },
+                "step_variables": []
+            },
+            "status": null,
+            "top": "300",
+            "left": "560",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "fbeb9d45-e2be-41b0-8d3e-4b6e3ff80e2f"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "find devices -> update records",
+            "targetStep": "\/api\/3\/workflow_steps\/93599a23-8b45-4a3d-9925-12cf411ed4c8",
+            "sourceStep": "\/api\/3\/workflow_steps\/4c9ac2e7-5275-4b6c-9584-2bb976ee161a",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "9c327a1f-ba65-4ff9-b751-e6877d347fb1"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "setup vars -> find device",
+            "targetStep": "\/api\/3\/workflow_steps\/4c9ac2e7-5275-4b6c-9584-2bb976ee161a",
+            "sourceStep": "\/api\/3\/workflow_steps\/c7f4e6ad-b76b-471f-9d49-e9cfa9afdb34",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "09ec8551-2c34-4aac-abf2-865e4966c698"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> setup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/c7f4e6ad-b76b-471f-9d49-e9cfa9afdb34",
+            "sourceStep": "\/api\/3\/workflow_steps\/18d15b2b-933a-42b9-bd83-ce0eaccaaf8e",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "b4481af4-9478-4b2c-bdf5-66d1e830dddc"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update records reviewing -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/ebbd8af4-ce00-48b0-a251-fedefdea6783",
+            "sourceStep": "\/api\/3\/workflow_steps\/fbeb9d45-e2be-41b0-8d3e-4b6e3ff80e2f",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "8fd660fd-9e06-4ef5-8078-0630ab0d350b"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update records -> update records reviewing",
+            "targetStep": "\/api\/3\/workflow_steps\/fbeb9d45-e2be-41b0-8d3e-4b6e3ff80e2f",
+            "sourceStep": "\/api\/3\/workflow_steps\/93599a23-8b45-4a3d-9925-12cf411ed4c8",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "5b39ec6d-2c75-4133-9c21-557136df02ca"
+        }
+    ],
+    "groups": [
+        {
+            "@type": "WorkflowGroup",
+            "name": "Details",
+            "description": "Clear or default ZTPF Fields:\n - ztpfRunning\n - ztpfArtifacts\n\nSet state of device to Resetting to ensure we're changing the state. \nSet state of device to Reviewing to kick off a step review.",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "120",
+            "left": "40",
+            "height": "181",
+            "width": "476",
+            "uuid": "4e77db68-5c07-466c-99f6-152b4ede756f",
+            "recordTags": []
+        }
+    ],
+    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "9afb9154-ca08-4d6e-890a-fa25080cd984",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "ztpfDevice"
+    ]
+}

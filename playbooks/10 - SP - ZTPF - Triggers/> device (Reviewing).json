@@ -38,14 +38,14 @@
                     },
                     {
                         "step_iri": "\/api\/3\/workflow_steps\/a3bb1386-d5a5-491d-b348-24aabb258375",
-                        "condition": "{{ vars.step_results.states|length == 1 and vars.step_results.states[0] == \"Ready\" }}",
+                        "condition": "{{ vars.step_results.total_steps >= vars.step_results.total_steps_expected and vars.step_results.states|length == 1 and vars.step_results.states[0] == \"Ready\" }}",
                         "step_name": "status ready"
                     }
                 ],
                 "step_variables": []
             },
             "status": null,
-            "top": "220",
+            "top": "320",
             "left": "800",
             "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
             "group": null,
@@ -101,7 +101,9 @@
             "@type": "WorkflowStep",
             "name": "setup vars",
             "description": null,
-            "arguments": [],
+            "arguments": {
+                "ztpfArtifacts": "{{vars.input.records[0].ztpfArtifacts}}"
+            },
             "status": null,
             "top": "40",
             "left": "340",
@@ -227,10 +229,10 @@
             "name": "step_results",
             "description": null,
             "arguments": {
-                "step_results": "{%- set ret = {\n  \"total_steps\": vars.steps.find_steps|length,\n  \"status2steps\":{},\n  \"status_count\":{},\n  \"states\":[],\n  \"rungroup\":[]\n} -%}\n\n{%- for r in vars.steps.find_steps -%}\n  {%- set status = r.status.itemValue -%}\n  {%- set rungroup = r.ztpfRunGroups.name -%}\n  {%- if status not in ret.status2steps -%}\n    {%- do ret.status2steps.update({status:[]}) -%}\n    {%- do ret.status_count.update({status:0}) -%}\n    {%- do ret.states.append(status) -%}\n  {%- endif -%}\n  {%- if rungroup and rungroup not in ret.rungroup -%}\n    {%- do ret.rungroup.append(rungroup) -%}\n  {%- endif -%}\n  {%- do ret.status2steps[status].append(r) -%}\n  {%- do ret.status_count.update({status:ret.status_count[status] + 1}) -%}\n{%- endfor -%}\n\n{{ret}}"
+                "step_results": "{%- set current_steps_count = vars.steps.find_steps|length -%}\n{%- set total_steps_expected = current_steps_count -%}\n\n{%- set ztpfArtifacts  = vars.ztpfArtifacts  -%}\n{%- if \"TotalSteps\" in ztpfArtifacts -%}\n  {%- set zts = ztpfArtifacts.TotalSteps-%}\n  {%- if current_steps_count < zts -%}\n    {%- set total_steps_expected = zts -%}\n  {%- endif -%}\n{%- endif -%}\n\n{%- set ret = {\n  \"total_steps\": vars.steps.find_steps|length,\n  \"total_steps_expected\": total_steps_expected,\n  \"status2steps\":{},\n  \"status_count\":{},\n  \"states\":[],\n  \"rungroup\":[]\n} -%}\n\n{%- for r in vars.steps.find_steps -%}\n  {%- set status = r.status.itemValue -%}\n  {%- set rungroup = r.ztpfRunGroups.name -%}\n  {%- if status not in ret.status2steps -%}\n    {%- do ret.status2steps.update({status:[]}) -%}\n    {%- do ret.status_count.update({status:0}) -%}\n    {%- do ret.states.append(status) -%}\n  {%- endif -%}\n  {%- if rungroup and rungroup not in ret.rungroup -%}\n    {%- do ret.rungroup.append(rungroup) -%}\n  {%- endif -%}\n  {%- do ret.status2steps[status].append(r) -%}\n  {%- do ret.status_count.update({status:ret.status_count[status] + 1}) -%}\n{%- endfor -%}\n\n{{ret}}"
             },
             "status": null,
-            "top": "140",
+            "top": "120",
             "left": "800",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
@@ -242,7 +244,8 @@
             "description": null,
             "arguments": {
                 "resource": {
-                    "status": "{{\"ztpfStatus\" | picklist(vars.device_status, \"@id\")}}"
+                    "status": "{{\"ztpfStatus\" | picklist(vars.device_status, \"@id\")}}",
+                    "ztpfArtifacts": "{{vars.ztpfArtifacts}}"
                 },
                 "operation": "Append",
                 "collection": "{{vars.input.records[0]['@id']}}",
@@ -259,6 +262,20 @@
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
             "group": null,
             "uuid": "bf3dda62-f492-42a0-b9a5-6c9caee05385"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update ztpfArtifacts",
+            "description": null,
+            "arguments": {
+                "ztpfArtifacts": "{%- set ret = vars.ztpfArtifacts -%}\n{%- do ret.update({\n  \"TotalSteps\":vars.step_results.total_steps_expected\n}) -%}\n{{ret}}"
+            },
+            "status": null,
+            "top": "200",
+            "left": "800",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "2bb0e8ea-bff1-4182-8ff7-7c8b616b8929"
         }
     ],
     "routes": [
@@ -374,13 +391,23 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step_results -> device ready",
-            "targetStep": "\/api\/3\/workflow_steps\/f91fba28-4093-469b-b232-806d0f29aef1",
+            "name": "step_results -> z",
+            "targetStep": "\/api\/3\/workflow_steps\/2bb0e8ea-bff1-4182-8ff7-7c8b616b8929",
             "sourceStep": "\/api\/3\/workflow_steps\/d35fe57b-6ff8-4331-963e-1fac1eac4bb2",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "dfb0389a-20ba-4a5c-a3cf-1550a7245441"
+            "uuid": "e41b693a-93f6-4e61-a75f-f836f20f31a1"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update ztpfArtifacts -> device ready",
+            "targetStep": "\/api\/3\/workflow_steps\/f91fba28-4093-469b-b232-806d0f29aef1",
+            "sourceStep": "\/api\/3\/workflow_steps\/2bb0e8ea-bff1-4182-8ff7-7c8b616b8929",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "83343e61-bd97-43a4-b147-27050f302581"
         }
     ],
     "groups": [

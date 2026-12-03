@@ -2,6 +2,15 @@
 |--------------------------------------------|
 
 # Change Log
+ - 20261203 (2.0.65)
+   - Add a `Reseting` device status and a `> reset ztpf status on a device` function: the function sets the devices to `Reseting`, clears `ztpfRunning`, resets `ztpfArtifacts`, and re-reviews the devices. 
+   - Run the `Reset Device ZTPF and Review` button through the reset function, and wire the button onto the Device detail layout's Playbook Execution Wizard. 
+   - Reset and re-review the device after the `Delete Device Automation Step Record` button deletes a step. 
+   - Track device readiness with `ztpfArtifacts.TotalSteps`: adding steps from a profile raises the device's expected step count, and the `> device (Reviewing)` trigger holds the device in `Reviewing` until every current step is `Ready` and the step count reaches the expected total. 
+   - Re-seed the playbook global variables (`ztpf_running_triggerkey_idx`, `ztpf_return_status_default`) with the solution pack. 
+   - Add the C3 Charts Beta widget to the bundled widget list. 
+   - Restore the FMG API Admin prerequisite instructions that were lost from the packaged prerequisite in 2.0.64. 
+
  - 20261202 (2.0.64)
    - Replace the `Reset Device ZTPF Status` button with `Reset Device ZTPF and Review`: the button clears `ztpfRunning` and `ztpfArtifacts` and sets the device status to `Reviewing` instead of `Ok`. 
    - Add an `Any Manager` checkbox (default checked) to the `Add Profile Steps to Devices from Profile Record` find-device prompt: checked, the entered device names are searched across every manager; unchecked, the Manager picker (now multi-select) scopes the search to the chosen managers. 
