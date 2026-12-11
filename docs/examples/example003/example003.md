@@ -1,25 +1,25 @@
-| [Home](../../README.md) / [Usage](../usage.md) / Examples |
-|-------------------------------------------------------------|
+| [Home](../../../README.md) / [Usage](../../usage.md) / [Examples](../../usage.md#example-solutions-and-techniques) |
+|----------------------------------------------------------------------------------------------------------------------|
 
-# Example: Create Single Loopback — Building an Automation Profile
+# Example 3 — Create Test Loopback Interface with Auto Incrementing Number
 
-This worked example — the records are tagged `SingleLo` — builds an automation profile that creates the next test loopback interface on a FortiGate through FortiManager, installs it to the device, and confirms the result on the device. It walks through every building block of the framework in order: **Data Sources → Template → Automation Actions → Automation Profile with Steps → Run**.
+This worked example — the records are tagged `SingleLo` — builds an automation profile that creates the next test loopback interface on a FortiGate through FortiManager, installs it to the device, and confirms the result on the device. Where [Example 1](../example001/example001.md) creates a loopback from a fixed name and IP given as step input, this one adds **Data Sources → Template → Automation Actions → Automation Profile with Steps → Run** — every building block of the framework in order — so the template finds the highest existing `SingleLo<n>` and always creates the *next* free loopback.
 
-Prerequisite: work through checklist steps 1 and 2 of the [Usage](../usage.md) guide first — a connected Manager and at least one device you can experiment on (real or model).
+Prerequisite: work through checklist steps 1 and 2 of the [Usage](../../usage.md) guide first — a connected Manager and at least one device you can experiment on (real or model).
 
 ## What You Will Build
 
 | Module | Record | Purpose |
 | ------ | ------ | ------- |
-| [Data Sources](../modules/data_sources.md) | Allowaccess for Loopbacks - JSON Input | Static Data providing `data.allowaccess_loopbacks` |
-| [Data Sources](../modules/data_sources.md) | Get Test Loopback Interfaces | FortiManager API query providing `data.testloints` |
-| [Templates](../modules/templates.md) | Create Next Test Loopback Interface | Jinja script that renders the CLI config and auto-increments the loopback ID |
-| [Automation Actions](../modules/automation_actions.md) | Create Test Loopback from Input with Template | DeviceDB Script that runs the rendered config |
-| [Automation Actions](../modules/automation_actions.md) | Show Interface Config | Remote CLI Script that shows the interface config before and after |
-| [Automation Actions](../modules/automation_actions.md) | Install Device Config | Installs the DeviceDB changes to the device |
-| [Automation Profiles](../modules/automation_profiles.md) | Create Single Loopback Template Test | Orders the four steps and runs them per device |
+| [Data Sources](../../modules/data_sources.md) | Allowaccess for Loopbacks - JSON Input | Static Data providing `data.allowaccess_loopbacks` |
+| [Data Sources](../../modules/data_sources.md) | Get Test Loopback Interfaces | FortiManager API query providing `data.testloints` |
+| [Templates](../../modules/templates.md) | Create Next Test Loopback Interface | Jinja script that renders the CLI config and auto-increments the loopback ID |
+| [Automation Actions](../../modules/automation_actions.md) | Create Test Loopback from Input with Template | DeviceDB Script that runs the rendered config |
+| [Automation Actions](../../modules/automation_actions.md) | Show Interface Config | Remote CLI Script that shows the interface config before and after |
+| [Automation Actions](../../modules/automation_actions.md) | Install Device Config | Installs the DeviceDB changes to the device |
+| [Automation Profiles](../../modules/automation_profiles.md) | Create Single Loopback Template Test | Orders the four steps and runs them per device |
 
-![create single loopback build overview](../res/diagrams/create_single_loopback_build.png)
+![example 3 build overview](./example003.png)
 
 *The build at a glance: the profile orders the four steps; the two Data Sources and the Template feed Step 2's action, and the run renders, installs, and confirms the next test loopback.*
 
@@ -29,7 +29,7 @@ The profile needs two pieces of data at run time: the list of services allowed o
 
 ### 1.1 Static Data — `Allowaccess for Loopbacks - JSON Input`
 
-Create a record in the [Data Sources](../modules/data_sources.md) module:
+Create a record in the [Data Sources](../../modules/data_sources.md) module:
 
 | Field | Value |
 | ----- | ----- |
@@ -76,7 +76,7 @@ Use the test wizard on each record — `Get Metadata Source Data on Device` — 
 
 ## Step 2 — Create the Template
 
-Create a record in the [Templates](../modules/templates.md) module:
+Create a record in the [Templates](../../modules/templates.md) module:
 
 | Field | Value |
 | ----- | ----- |
@@ -145,7 +145,7 @@ end
 
 ## Step 3 — Create the Automation Actions
 
-Each [Automation Action](../modules/automation_actions.md) wraps a payload with the mechanics of running it, plus the output templates and the status template that decide whether the step worked.
+Each [Automation Action](../../modules/automation_actions.md) wraps a payload with the mechanics of running it, plus the output templates and the status template that decide whether the step worked.
 
 ### 3.1 DeviceDB Script action — `Create Test Loopback from Input with Template`
 
@@ -285,7 +285,7 @@ The same pattern as 3.1, but for cleanup: Type `Remote CLI Script`, script `{{te
 
 ## Step 4 — Create the Automation Profile and Add the Steps
 
-Create a record in the [Automation Profiles](../modules/automation_profiles.md) module:
+Create a record in the [Automation Profiles](../../modules/automation_profiles.md) module:
 
 | Field | Value |
 | ----- | ----- |
@@ -317,7 +317,7 @@ Steps 1 and 4 run the same action with the same arguments — before and after �
 
 ## Step 5 — Run It and Verify
 
-Run the profile on a device. The framework creates a [Run Group](../modules/run_groups.md) and materializes one [Device Automation Step](../modules/device_automation_steps.md) per profile step, each holding the final payload it ran and the output produced.
+Run the profile on a device. The framework creates a [Run Group](../../modules/run_groups.md) and materializes one [Device Automation Step](../../modules/device_automation_steps.md) per profile step, each holding the final payload it ran and the output produced.
 
 What to check, step by step:
 
@@ -342,4 +342,12 @@ Two companion profiles round out the example:
 - The profile is just the ordered list of steps; the run lives in Run Groups and Device Automation Steps.
 - Render timing (`render_script_on_preparing`) matters when a step depends on data changed by an earlier step.
 
-See also: [Data Sources](../modules/data_sources.md) · [Templates](../modules/templates.md) · [Automation Actions](../modules/automation_actions.md) · [Automation Profile Steps](../modules/automation_profile_steps.md) · [Run Groups](../modules/run_groups.md)
+## Examples in This Series
+
+  * [Example 1 — Create Test Loopback Interface](../example001/example001.md)
+  * [Example 2 — Create Test Loopback Interface with Diff Verification](../example002/example002.md)
+  * **Example 3 — Create Test Loopback Interface with Auto Incrementing Number**
+  * [Example 4 — Create Test Loopback Interface with Inputs from a Spreadsheet](../example004/example004.md)
+  * [Example 5 — Create Test Loopback Interface with Inputs from a Static Data Source](../example005/example005.md)
+
+See also: [Data Sources](../../modules/data_sources.md) · [Templates](../../modules/templates.md) · [Automation Actions](../../modules/automation_actions.md) · [Automation Profile Steps](../../modules/automation_profile_steps.md) · [Run Groups](../../modules/run_groups.md)
