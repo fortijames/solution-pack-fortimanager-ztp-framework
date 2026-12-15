@@ -3,9 +3,9 @@
 
 # Example 3 — Create Test Loopback Interface with Auto Incrementing Number
 
-This worked example — the records are tagged `SingleLo` — builds an automation profile that creates the next test loopback interface on a FortiGate through FortiManager, installs it to the device, and confirms the result on the device. Where [Example 1](../example001/example001.md) creates a loopback from a fixed name and IP given as step input, this one adds **Data Sources → Template → Automation Actions → Automation Profile with Steps → Run** — every building block of the framework in order — so the template finds the highest existing `SingleLo<n>` and always creates the *next* free loopback.
+This worked example — the records are tagged `SingleLo` — builds an automation profile that creates the next test loopback interface on a FortiGate through FortiManager, installs it to the device, and confirms the result with pre/post loopback reports. Where [Example 1](../example001/example001.md) creates a loopback from a fixed name and IP given as step input, this one adds **Data Sources → Template → Automation Actions → Automation Profile with Steps → Run** — every building block of the framework in order — so the template finds the highest existing `SingleLo<n>` and always creates the *next* free loopback.
 
-Prerequisite: work through checklist steps 1 and 2 of the [Usage](../../usage.md) guide first — a connected Manager and at least one device you can experiment on (real or model).
+Prerequisite: work through checklist steps 1 and 2 of the [Usage](../../usage.md) guide first — a connected Manager and at least one device you can experiment on (real or model). The pre and post report steps reuse the Report Loopback Interfaces action and its Data Source from [Example 2](../example002/example002.md).
 
 ## What You Will Build
 
@@ -15,13 +15,14 @@ Prerequisite: work through checklist steps 1 and 2 of the [Usage](../../usage.md
 | [Data Sources](../../modules/data_sources.md) | Get Test Loopback Interfaces | FortiManager API query providing `data.testloints` |
 | [Templates](../../modules/templates.md) | Create Next Test Loopback Interface | Jinja script that renders the CLI config and auto-increments the loopback ID |
 | [Automation Actions](../../modules/automation_actions.md) | Create Test Loopback from Input with Template | DeviceDB Script that runs the rendered config |
-| [Automation Actions](../../modules/automation_actions.md) | Show Interface Config | Remote CLI Script that shows the interface config before and after |
+| [Automation Actions](../../modules/automation_actions.md) | Report Loopback Interfaces | Reused from Example 2 — renders the device's loopback report before and after |
+| [Data Sources](../../modules/data_sources.md) | Get Device Loopback Interfaces | Reused from Example 2 — FortiManager API query feeding the report |
 | [Automation Actions](../../modules/automation_actions.md) | Install Device Config | Installs the DeviceDB changes to the device |
 | [Automation Profiles](../../modules/automation_profiles.md) | Create Single Loopback Template Test | Orders the four steps and runs them per device |
 
 ![example 3 build overview](./example003.png)
 
-*The build at a glance: the profile orders the four steps; the two Data Sources and the Template feed Step 2's action, and the run renders, installs, and confirms the next test loopback.*
+*The build at a glance: the profile orders the four steps; the Data Sources and the Template feed the create step, and the pre and post loopback reports bracket the run.*
 
 ## Step 1 — Create the Data Sources
 
@@ -195,37 +196,11 @@ message: "Script completed successfully on {{ record.device.name }} (Task {{ out
 
 The status template is what turns raw output into a step result: `exception: true` flags the step as failed and stops the run unless the step is configured to continue with an exception.
 
-### 3.2 Remote CLI Script action — `Show Interface Config`
+### 3.2 Report action — `Report Loopback Interfaces`
 
-| Field | Value |
-| ----- | ----- |
-| Category | FortiManager |
-| Type | Remote CLI Script |
-| Input Parameters | `interface_name` |
-| Script | below |
+Reused unchanged from [Example 2](../example002/example002.md): the ZTPF **Collect Artifacts** action linked to the `Get Device Loopback Interfaces` FortiManager API source, which renders the device's loopback report — one `name | address/prefix | description` line per loopback, sorted by name.
 
-```jinja
-show system interface | grep -f {{input.interface_name}}
-```
-
-Output Template (Text): `{{ output.log.content }}`
-
-Output Template (Markdown):
-
-````jinja
-Script results for **{{record.device.name}}** from **Task ID {{output.log.log_id}}**:
-
-```
-{{output.log.content}}
-```
-````
-
-Output Status Template — the simple case:
-
-```jinja
-exception: false
-message: No exceptions found.
-```
+Because the report reads the FortiManager configuration rather than the device CLI, it works on **real FortiGates and device models** alike — that is why the pre/post steps in this example are reports, not Remote CLI shows. The report is stored as the step's Output Source Data, which is what the diff in [Example 2](../example002/example002.md) compares; here the pre and post reports simply bracket the create and install.
 
 ### 3.3 Install Device Config action — `Install Device Config`
 
@@ -290,16 +265,16 @@ Create a record in the [Automation Profiles](../../modules/automation_profiles.m
 | Field | Value |
 | ----- | ----- |
 | Name | `Create Single Loopback Template Test` |
-| Description | 1. Create an interface `SingleLo` via the DeviceDB · 2. Install the Config to the remote device · 3. Confirm the Config in the FG via the Remote CLI |
+| Description | 1. Report the loopback interfaces from the FortiManager config (pre) · 2. Create an interface `SingleLo` via the DeviceDB · 3. Install the Config to the remote device · 4. Report the loopback interfaces from the FortiManager config (post) |
 
 Then add four steps with `Add Step`, in this order:
 
 | Seq | Step Name | Action | Step Args |
 | --- | --------- | ------ | --------- |
-| 1 | Pre Config for SingleLo Interface | Show Interface Config | `input: interface_name: SingleLo` |
+| 1 | Loopback Report (Pre) | Report Loopback Interfaces | — |
 | 2 | Create Next SingleLo Interface | Create Test Loopback from Input with Template | see below |
 | 3 | Install DeviceDB | Install Device Config | — |
-| 4 | Post Config for SingleLo Interface | Show Interface Config | `input: interface_name: SingleLo` |
+| 4 | Loopback Report (Post) | Report Loopback Interfaces | — |
 
 Step arguments are stored on the step as YAML with an `input` section and an optional `config` section. Step 2 (`Create Next SingleLo Interface`) supplies the template's two inputs and a config option:
 
@@ -313,18 +288,18 @@ config:
 
 The `input` section becomes `input.lo_name` and `input.lo_supernet` inside the template — the same values the Data Source filter and the script use. The `config` section tunes step behavior: `render_script_on_preparing` renders the final payload when the step is prepared instead of when it runs.
 
-Steps 1 and 4 run the same action with the same arguments — before and after — so their outputs show the interface config before the change and after the install.
+Steps 1 and 4 run the same action with no arguments — before and after — so their reports show the device's loopbacks before the change and after the install.
 
 ## Step 5 — Run It and Verify
 
 Run the profile on a device. The framework creates a [Run Group](../../modules/run_groups.md) and materializes one [Device Automation Step](../../modules/device_automation_steps.md) per profile step, each holding the final payload it ran and the output produced.
 
-What to check, step by step:
+What to check, step by step (report contents are representative — the exact rows depend on your device):
 
-1. **Pre Config** — the CLI output shows no `SingleLo` interface yet.
+1. **Loopback Report (Pre)** — the report lists the loopbacks the device already has; a fresh device renders `(no loopback interfaces found)`.
 2. **Create Next SingleLo Interface** — the DeviceDB script ran the rendered `config system interface` payload; the status template reports success with the task ID.
 3. **Install DeviceDB** — the install task summary shows the line history completing with no errors.
-4. **Post Config** — the CLI output now shows `SingleLo1` with its address and allowaccess settings.
+4. **Loopback Report (Post)** — the report now includes the new `SingleLo<n>` row with its address and description.
 
 ## Variants Included in the Export
 

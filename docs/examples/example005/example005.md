@@ -3,9 +3,9 @@
 
 # Example 5 — Create Test Loopback Interface with Inputs from a Static Data Source
 
-This example builds on [Example 4](../example004/example004.md) — the records are tagged `SingleLo`. The flow is the same — pre show, auto-incrementing create, install, post show — but instead of the spreadsheet lookup step there is a **Static Data source** holding the values, linked straight to the action that needs the variable. The data is stored once and serves every device — nothing is written per device, and there are no metadata records and no lookup step.
+This example builds on [Example 4](../example004/example004.md) — the records are tagged `SingleLo`. The flow is the same — pre report, auto-incrementing create, install, post report — but instead of the spreadsheet lookup step there is a **Static Data source** holding the values, linked straight to the action that needs the variable. The data is stored once and serves every device — nothing is written per device, and there are no metadata records and no lookup step.
 
-Prerequisite: build the records from [Example 3](../example003/example003.md) first — the Data Sources, Show, and Install actions are reused unchanged.
+Prerequisite: build the records from [Example 3](../example003/example003.md) first — the Data Sources, Report, and Install actions are reused unchanged.
 
 ## What You Will Build
 
@@ -14,7 +14,7 @@ Prerequisite: build the records from [Example 3](../example003/example003.md) fi
 | [Data Sources](../../modules/data_sources.md) | Loopback Inputs - Static | Static Data holding `lo_name` and `lo_supernet` once, for all devices |
 | [Templates](../../modules/templates.md) | Create Next Test Loopback Interface from Data Source | Same auto-increment as Example 3, reading the values from the data source |
 | [Automation Actions](../../modules/automation_actions.md) | Create Test Loopback from Data Source with Template | DeviceDB Script linked to the static data source |
-| Reused from Example 3 | Allowaccess, Get Test Loopback Interfaces, Show Interface Config, Install Device Config | Unchanged |
+| Reused from Examples 2–3 | Allowaccess, Get Test Loopback Interfaces, Report Loopback Interfaces, Install Device Config | Unchanged |
 | [Automation Profiles](../../modules/automation_profiles.md) | Create Loopback from Static Data | Orders the four steps and runs them per device |
 
 ![example 5 build overview](./example005.png)
@@ -125,29 +125,29 @@ Create a record in the [Automation Profiles](../../modules/automation_profiles.m
 | Field | Value |
 | ----- | ----- |
 | Name | `Create Loopback from Static Data` |
-| Description | 1. Show the interface config before · 2. Create the next SingleLo interface via the DeviceDB from the static data source · 3. Install the Config to the remote device · 4. Show the interface config after |
+| Description | 1. Report the loopback interfaces from the FortiManager config (pre) · 2. Create the next SingleLo interface via the DeviceDB from the static data source · 3. Install the Config to the remote device · 4. Report the loopback interfaces from the FortiManager config (post) |
 
 Then add four steps with `Add Step`, in this order:
 
 | Seq | Step Name | Action | Step Args |
 | --- | --------- | ------ | --------- |
-| 1 | Pre Config for SingleLo Interface | Show Interface Config | `input: interface_name: SingleLo` |
+| 1 | Loopback Report (Pre) | Report Loopback Interfaces | — |
 | 2 | Create Next SingleLo Interface | Create Test Loopback from Data Source with Template | — |
 | 3 | Install DeviceDB | Install Device Config | — |
-| 4 | Post Config for SingleLo Interface | Show Interface Config | `input: interface_name: SingleLo` |
+| 4 | Loopback Report (Post) | Report Loopback Interfaces | — |
 
-The create step needs no arguments at all — there are no inputs to pass. Note that the show steps still type `SingleLo` as plain text: step arguments are rendered before the action's Data Sources run, so `data.<datakey>` is not available in step args. Values that come from a data source belong in the action or template render, not in the arguments. (In [Example 4](../example004/example004.md) the show steps could read `record.metadata.*` because Device Metadata is fetched fresh for every step — a data source is not.)
+No step needs arguments: the create step's values come from the static data source at render time, and the report steps read the device's loopbacks from the FortiManager config. One timing note worth keeping: step arguments are rendered before the action's Data Sources run, so `data.<datakey>` is not available in step args — values that come from a data source belong in the action or template render. (In [Example 4](../example004/example004.md) the create step's args could read `record.metadata.*` because Device Metadata is fetched fresh for every step — a data source is not.)
 
 ## Step 5 — Run It and Verify
 
 Run the profile on a device. The framework creates a [Run Group](../../modules/run_groups.md) and materializes one [Device Automation Step](../../modules/device_automation_steps.md) per profile step.
 
-What to check, step by step:
+What to check, step by step (report contents are representative — the exact rows depend on your device):
 
-1. **Pre Config** — the CLI output shows no `SingleLo` interface yet.
+1. **Loopback Report (Pre)** — the report lists the loopbacks the device already has; a fresh device renders `(no loopback interfaces found)`.
 2. **Create Next SingleLo Interface** — the DeviceDB script ran the rendered config with the next free ID, driven entirely by the static data source.
 3. **Install DeviceDB** — the install task completes with no errors.
-4. **Post Config** — the CLI output now shows the new `SingleLo<n>` interface.
+4. **Loopback Report (Post)** — the report now includes the new `SingleLo<n>` row with its address and description.
 
 Run the profile on a different device and it behaves identically — same values, no per-device setup. Change the `Loopback Inputs - Static` record and every device picks up the new values on the next run.
 

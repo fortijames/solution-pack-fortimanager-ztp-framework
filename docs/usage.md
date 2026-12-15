@@ -75,7 +75,7 @@ The examples below build one scenario in five numbered steps — a test loopback
 | Example | Description |
 | ------- | ----------- |
 | [Example 1 — Create Test Loopback Interface](./examples/example001/example001.md) | The smallest complete run: one DeviceDB Script action and an install. The loopback name and IP come straight from the step input. |
-| [Example 2 — Create Test Loopback Interface with Diff Verification](./examples/example002/example002.md) | Builds on Example 1 with pre/post shows and a Diff Step Output step that proves the loopback landed on the device. |
+| [Example 2 — Create Test Loopback Interface with Diff Verification](./examples/example002/example002.md) | Builds on Example 1 with pre/post loopback reports and a Diff Step Output step that proves the loopback landed on the device — the reports read the FortiManager config, so they run on device models too. |
 | [Example 3 — Create Test Loopback Interface with Auto Incrementing Number](./examples/example003/example003.md) | The full walkthrough: Data Sources, a Template, three Automation Actions, profile steps with arguments and config options, and the resulting run. |
 | [Example 4 — Create Test Loopback Interface with Inputs from a Spreadsheet](./examples/example004/example004.md) | Example 3's flow, but a lookup step reads the per-device inputs from a spreadsheet row and stores them on the device as a Device Metadata record. |
 | [Example 5 — Create Test Loopback Interface with Inputs from a Static Data Source](./examples/example005/example005.md) | Example 4's flow without per-device data: one Static Data source holds the values and is linked to the action that needs them. |

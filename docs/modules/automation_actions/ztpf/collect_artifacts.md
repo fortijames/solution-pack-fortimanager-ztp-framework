@@ -12,7 +12,7 @@
 
 ## Summary
 
-Runs a collection or report from the step's rendered script and stores the result on the step. The rendered script itself is kept as the step's Output Source Data under `output.script`, where later steps — such as diffs and reports — can consume it.
+Runs a collection or report from the step's rendered script and stores the result on the step. The rendered script itself is kept as the step's Output Source Data under `output_source_data.script`, where later steps — such as diffs and reports — can consume it.
 
 ## Script Payload
 
@@ -21,7 +21,7 @@ Freeform Jinja-rendered text. There is no required format; the rendered script i
 ## How It Runs
 
 1. When the step enters **Running**, the generic `> device step (Running)` trigger looks up the Trigger Key in the `ztpf_running_triggerkey_idx` trigger key index and runs `> running step - ZTPF Collect Artifacts`.
-2. That playbook finds the device and the step, then stores the step's rendered script as the step's Output Source Data (`output.script`).
+2. That playbook finds the device and the step, then stores the step's rendered script as the step's Output Source Data (`output_source_data.script`).
 3. The step is marked `Complete`, and the shared post-run playbook renders the output templates, evaluates the Output Status Template, and chains the next step in the run group.
 
 ## Example

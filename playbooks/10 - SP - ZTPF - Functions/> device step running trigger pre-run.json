@@ -149,6 +149,7 @@
             "arguments": {
                 "device_id": "{{vars.input.params['trigger_step_input_record']['ztpfDevices'].id}}",
                 "step_fqid": "{{vars.input.params['trigger_step_input_record']['@id']}}",
+                "on_exception": "{{ vars.step_args_json.config.on_exception or \"continue\" }}",
                 "automation_id": "{{vars.input.params['trigger_step_input_record']['ztpfAutomationActions'].id}}",
                 "reporting_step": "{%- set ret = false -%}\n{%- if vars.step_args_json.config.reporting_step == true -%}\n  {%- set ret = true -%}\n{%- endif -%}\n{{ret}}",
                 "refresh_step_script": "{%- set ret = false -%}\n{%- if vars.input.params['trigger_step_input_record'].script in ['',None] -%}\n  {%- set ret = true -%}\n{%- elif vars.step_args_json.config.render_script_on_running == true -%}\n  {%- set ret = true -%}\n{%- endif -%}\n{{ret}}",
@@ -412,7 +413,7 @@
         {
             "@type": "WorkflowGroup",
             "name": "Details",
-            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false",
+            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false\n  on_exception: fail or abort or continue",
             "type": "note",
             "isCollapsed": false,
             "hasTriggerStep": false,
@@ -421,8 +422,8 @@
             "reusable": false,
             "top": "120",
             "left": "340",
-            "height": "236",
-            "width": "491",
+            "height": "253",
+            "width": "497",
             "uuid": "6ce1758f-0bf1-4669-8e63-1d957a5a9186",
             "recordTags": []
         },

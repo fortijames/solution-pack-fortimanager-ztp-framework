@@ -3,9 +3,9 @@
 
 # Example 4 — Create Test Loopback Interface with Inputs from a Spreadsheet
 
-This example builds on [Example 3](../example003/example003.md) — the records are tagged `SingleLo`. The flow is the same — pre show, auto-incrementing create, install, post show — but this time the **inputs come from a spreadsheet**: a first step looks up the device's row in a spreadsheet attachment and stores what it finds on the device as a [Device Metadata](../../modules/device_metadata.md) record. The remaining steps read the values from there, and the profile's step arguments no longer carry the inputs.
+This example builds on [Example 3](../example003/example003.md) — the records are tagged `SingleLo`. The flow is the same — pre report, auto-incrementing create, install, post report — but this time the **inputs come from a spreadsheet**: a first step looks up the device's row in a spreadsheet attachment and stores what it finds on the device as a [Device Metadata](../../modules/device_metadata.md) record. The remaining steps read the values from there, and the profile's step arguments no longer carry the inputs.
 
-Prerequisite: build the records from [Example 3](../example003/example003.md) first — the Data Sources, Template, Create/Show/Install actions are reused unchanged.
+Prerequisite: build the records from [Example 3](../example003/example003.md) first — the Data Sources, Template, and Create/Report/Install actions are reused unchanged.
 
 ## What You Will Build
 
@@ -14,12 +14,12 @@ Prerequisite: build the records from [Example 3](../example003/example003.md) fi
 | Attachment | `loopback_inputs.xlsx` | One row per device with the inputs for that device |
 | [Data Sources](../../modules/data_sources.md) | Loopback Inputs from Spreadsheet | Spreadsheet Attachments source that finds the device's row |
 | [Automation Actions](../../modules/automation_actions.md) | Find Loopback Inputs in Spreadsheet | Runs the lookup and writes the result into Device Metadata |
-| Reused from Example 3 | Allowaccess, Get Test Loopback Interfaces, Template, Create/Show/Install actions | Unchanged |
+| Reused from Examples 2–3 | Allowaccess, Get Test Loopback Interfaces, Template, Create/Report/Install actions | Unchanged |
 | [Automation Profiles](../../modules/automation_profiles.md) | Create Loopback from Spreadsheet Inputs | Orders the five steps and runs them per device |
 
 ![example 4 build overview](./example004.png)
 
-*The build at a glance: the first step reads the device's row from the spreadsheet and stores it as a Device Metadata record; the remaining steps read their inputs from that record.*
+*The build at a glance: the first step reads the device's row from the spreadsheet and stores it as a Device Metadata record; the create step reads its inputs from that record, and the pre and post reports need none.*
 
 ## Step 1 — Prepare the Spreadsheet
 
@@ -92,7 +92,7 @@ Loopback inputs found for {{record.device.name}}:
 - lo_supernet: {{ data.loopback_inputs.lo_supernet }}
 ```
 
-The action runs the rendered script and stores it as the step's output — it never touches the device. The point of the step is the **Output to Metadata Record Template** field:
+The action runs the rendered script and stores it as the step's Output Source Data (`output_source_data.script`) — it never touches the device. The point of the step is the **Output to Metadata Record Template** field:
 
 ```jinja
 loopback_inputs:
@@ -116,19 +116,19 @@ Create a record in the [Automation Profiles](../../modules/automation_profiles.m
 | Field | Value |
 | ----- | ----- |
 | Name | `Create Loopback from Spreadsheet Inputs` |
-| Description | 1. Find the device's inputs in the spreadsheet and store them as Device Metadata · 2. Show the interface config before · 3. Create the next SingleLo interface via the DeviceDB · 4. Install the Config to the remote device · 5. Show the interface config after |
+| Description | 1. Find the device's inputs in the spreadsheet and store them as Device Metadata · 2. Report the loopback interfaces from the FortiManager config (pre) · 3. Create the next SingleLo interface via the DeviceDB · 4. Install the Config to the remote device · 5. Report the loopback interfaces from the FortiManager config (post) |
 
 Then add five steps with `Add Step`, in this order:
 
 | Seq | Step Name | Action | Step Args |
 | --- | --------- | ------ | --------- |
 | 1 | Find Loopback Inputs | Find Loopback Inputs in Spreadsheet | — |
-| 2 | Pre Config for SingleLo Interface | Show Interface Config | see below |
+| 2 | Loopback Report (Pre) | Report Loopback Interfaces | — |
 | 3 | Create Next SingleLo Interface | Create Test Loopback from Input with Template | see below |
 | 4 | Install DeviceDB | Install Device Config | — |
-| 5 | Post Config for SingleLo Interface | Show Interface Config | see below |
+| 5 | Loopback Report (Post) | Report Loopback Interfaces | — |
 
-Step arguments are Jinja-rendered when the step is prepared, so they can pull the values straight from the metadata record the first step just wrote:
+Step arguments are Jinja-rendered when the step is prepared, so they can pull the values straight from the metadata record the first step just wrote. The create step (3) uses the arguments below — the [Template](../../modules/templates.md) from Example 3 is reused unchanged, because `input.lo_name` and `input.lo_supernet` still exist; they are simply filled from `record.metadata.loopback_inputs` instead of typed text:
 
 ```yaml
 input:
@@ -138,26 +138,19 @@ config:
   render_script_on_preparing: true
 ```
 
-The create step (3) uses the arguments above — the [Template](../../modules/templates.md) from Example 3 is reused unchanged, because `input.lo_name` and `input.lo_supernet` still exist; they are simply filled from `record.metadata.loopback_inputs` instead of typed text. The show steps (2 and 5) use the same pattern for the interface name:
-
-```yaml
-input:
-  interface_name: "{{ record.metadata.loopback_inputs.lo_name }}"
-```
-
-This is also a safety net: if the lookup step did not produce the metadata record, the rendered argument comes back empty and the framework holds the step at `Input Needed` instead of running with a broken payload.
+The report steps (2 and 5) need no arguments at all — they read the device's loopbacks from the FortiManager config, not from the step inputs. The create step's arguments are also a safety net: if the lookup step did not produce the metadata record, the rendered argument comes back empty and the framework holds the step at `Input Needed` instead of running with a broken payload.
 
 ## Step 5 — Run It and Verify
 
 Run the profile on a device. The framework creates a [Run Group](../../modules/run_groups.md) and materializes one [Device Automation Step](../../modules/device_automation_steps.md) per profile step.
 
-What to check, step by step:
+What to check, step by step (report contents are representative — the exact rows depend on your device):
 
-1. **Find Loopback Inputs** — the output text shows the row found for this device, and the device now has a `loopback_inputs` JSON metadata record. Open the device record and check its Metadata: name `loopback_inputs`, type JSON, value `{"key": "FG1", "value": "Change 4711", "lo_name": "SingleLo", "lo_supernet": "10.255.255.0/24"}`.
-2. **Pre Config** — the CLI output shows no `SingleLo` interface yet.
+1. **Find Loopback Inputs** — the step's Output Source Data holds the rendered lookup report, and the device now has a `loopback_inputs` JSON metadata record. Open the device record and check its Metadata: name `loopback_inputs`, type JSON, value `{"key": "FG1", "value": "Change 4711", "lo_name": "SingleLo", "lo_supernet": "10.255.255.0/24"}`.
+2. **Loopback Report (Pre)** — the report lists the loopbacks the device already has; a fresh device renders `(no loopback interfaces found)`.
 3. **Create Next SingleLo Interface** — the DeviceDB script ran the rendered config with the next free ID, driven by the metadata values.
 4. **Install DeviceDB** — the install task completes with no errors.
-5. **Post Config** — the CLI output now shows the new `SingleLo<n>` interface.
+5. **Loopback Report (Post)** — the report now includes the new `SingleLo<n>` row with its address and description.
 
 Every device reads its own row from the same workbook — the spreadsheet is the single place to edit per-device inputs, and the metadata record keeps the values with the device for any other template or action that reads `record.metadata.loopback_inputs`.
 

@@ -3,7 +3,7 @@
 
 # Example 1 — Create Test Loopback Interface
 
-This is the smallest complete automation the framework can run — the records are tagged `TestLo`. It creates one loopback interface on a FortiGate through FortiManager from a **name** and an **IP** supplied as step input, then installs the change to the device. There is no show, no diff, and no auto-increment: just create the loopback and run the install config.
+This is the smallest complete automation the framework can run — the records are tagged `TestLo`. It creates one loopback interface on a FortiGate through FortiManager from a **name** and an **IP** supplied as step input, then installs the change to the device. There are no report steps, no diff, and no auto-increment: just create the loopback and run the install config.
 
 Prerequisite: work through checklist steps 1 and 2 of the [Usage](../../usage.md) guide first — a connected Manager and at least one device you can experiment on (real or model).
 

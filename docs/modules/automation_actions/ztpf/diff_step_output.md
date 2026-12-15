@@ -18,6 +18,11 @@ Compares the output of two or more earlier steps in the run and stores the diff 
 
 YAML with a `step_data:` map plus optional line filters. Each entry in `step_data` selects an earlier step in the run group — by step number, step name, action ID, action name, or action UUID — and a `path` into that step's data. For a diff, the entries must be named `diffA` (the original) and `diffB` (the new).
 
+`path` is a JMESPath applied over the referenced step's context — its jinja vars (`record.*`, `data.*`, `input.*`), its Output Source Data, and its rendered outputs. The two common values:
+
+- `output_source_data.script` — the rendered script of a [Collect Artifacts](./collect_artifacts.md) step, such as a pre/post report.
+- `output.text` — the rendered Output Text of a step, such as a Remote CLI show.
+
 The payload below shows every supported option with placeholder values, ready to copy into a record and adjust:
 
 ```yaml
@@ -32,7 +37,7 @@ step_data:
     step_number: <step number>          # Step number of the current rungroup for this device.
     step_name: <step name>              # Step name of the current rungroup for this device.
     # Select data from the step record. If not provided all data available will be returned. 
-    path: output.text     # the step field to compare
+    path: output.text     # the text to compare — see the path values above
   diffB:
     # Find step data using one of the action details.
     action_id: <action id>              # The action id can change on import of records. 
@@ -43,7 +48,7 @@ step_data:
     step_number: <step number>          # Step number of the current rungroup for this device.
     step_name: <step name>              # Step name of the current rungroup for this device.
     # Select data from the step record. If not provided all data available will be returned. 
-    path: output.text     # the step field to compare
+    path: output.text     # the text to compare — see the path values above
 # Optional regex filters of the output before diff. 
 include_regex: 
   - [Vv]ersion

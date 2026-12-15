@@ -37,7 +37,7 @@
                     "step_name": "{{vars.item[\"step_name\"]}}",
                     "action_name": "{{vars.item[\"action_name\"]}}",
                     "action_uuid": "{{vars.item[\"action_uuid\"]}}",
-                    "rungroup_id": "{{vars.rungroup_id}}",
+                    "rungroup_id": "{{vars.item[\"rungroup_id\"]}}",
                     "step_number": "{{vars.item[\"step_number\"]}}",
                     "revision_back": "{{vars.item[\"revision_back\"]}}"
                 },
@@ -111,7 +111,7 @@
             "name": "step data",
             "description": null,
             "arguments": {
-                "step_data": "{%- set step_data = vars.steps.step_data_yaml_to_json.output['step_data'] -%}\n{%- set table = [] -%}\n{%- for d in step_data -%}\n{%- set sd = step_data[d] -%}\n{%- set r = {\n  \"data_path\": sd.path|default(''),\n  \"step_name\": sd.step_name|default(''),\n  \"step_number\": sd.step_number|default(''),\n  \"action_id\": sd.action_id|default(''),\n  \"action_uuid\": sd.action_uuid|default(''),\n  \"action_name\": sd.action_name|default(''),\n  \"rungroup_id\": sd.rungroup_id|default(''),\n  \"revision_back\": sd.revision_back|default(''),\n} -%}\n{%- set use_data_key = sd.use_data_key|default(false) -%}\n{%- if use_data_key -%}\n  {%- do r.update({\"data_key\":\"_root\"}) -%}\n{%- else -%}\n  {%- do r.update({\"data_key\":d}) -%}\n{%- endif -%}\n{%- do table.append(r) -%}\n{%- endfor -%}\n{{table}}"
+                "step_data": "{%- set step_data = vars.steps.step_data_yaml_to_json.output['step_data'] -%}\n\n{%- set table = [] -%}\n{%- for d in step_data -%}\n  {%- set sd = step_data[d] -%}\n  {%- set scope_off = sd.rungroup_scope is defined \n      and sd.rungroup_scope in [false, 'false', 'False'] \n  -%}\n  {%- set rg = '' if scope_off \n       else sd.rungroup_id|default(vars.rungroup_id) \n  -%}\n  {%- set r = {\n    \"data_path\": sd.path|default(''),\n    \"step_name\": sd.step_name|default(''),\n    \"step_number\": sd.step_number|default(''),\n    \"action_id\": sd.action_id|default(''),\n    \"action_uuid\": sd.action_uuid|default(''),\n    \"action_name\": sd.action_name|default(''),\n    \"rungroup_id\": rg,\n    \"revision_back\": sd.revision_back|default(''),\n  } -%}\n  {%- set use_data_key = sd.use_data_key|default(false) -%}\n  {%- if use_data_key -%}\n    {%- do r.update({\"data_key\":\"_root\"}) -%}\n  {%- else -%}\n    {%- do r.update({\"data_key\":d}) -%}\n  {%- endif -%}\n  {%- do table.append(r) -%}\n{%- endfor -%}\n{{table}}"
             },
             "status": null,
             "top": "200",
@@ -248,7 +248,7 @@
             "metadata": [],
             "reusable": false,
             "top": "180",
-            "left": "860",
+            "left": "720",
             "height": "116",
             "width": "362",
             "uuid": "a8390e70-cf7e-44ad-bdef-6d8d16668c87",

@@ -115,7 +115,7 @@
                 "output_json": "{%- set rout = vars.steps.render_jinja_JSON -%}\n\n{%- if rout -%}\n{{rout.output}}\n{%- endif -%}",
                 "output_text": "{%- set rout = vars.steps.render_jinja_TEXT \n-%}\n\n{%- if rout -%}\n{{rout.output| regex_replace('^\"|\"$', '')}}\n{%- endif -%}",
                 "output_markdown": "{%- set rout = vars.steps.render_jinja_MARKDOWN -%}\n\n{%- if rout -%}\n{{rout.output| regex_replace('^\"|\"$', '')}}\n{%- endif -%}",
-                "step_status_final": "{%- set ret = {\n  \"status\":vars.step_status,\n  \"output_status\":\"OK\",\n  \"output_status_message\":vars.steps.status_yaml2json.output.message,\n  \"done\": false\n} -%}\n\n{%- if vars.steps.status_yaml2json.output in ['',None] -%}\n  {%- do ret.update({\n    \"status\":\"Fail\",\n    \"output_status\":\"Incomplete\",\n    \"output_status_message\":\n      \"Output Status YAML Null. See administrator.\",\n    \"done\": true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.exception -%}\n  {%- do ret.update({\n    \"output_status\":\"Exceptions Found\"\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.fail -%}\n  {%- do ret.update({\n    \"status\":\"Fail\",\n    \"done\":true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.abort -%}\n  {%- do ret.update({\n    \"status\":\"Abort\",\n    \"done\":true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and \"status\" in vars.steps.status_yaml2json.output -%}\n  {%- do ret.update({\"status\":\n          vars.steps.status_yaml2json.output.status}) \n  -%}\n{%- endif -%}\n\n{%- do ret.update({\"done\": true}) -%}\n\n{{ret}}"
+                "step_status_final": "{%- set ret = {\n  \"status\":vars.step_status,\n  \"output_status\":\"OK\",\n  \"output_status_message\":vars.steps.status_yaml2json.output.message,\n  \"done\": false\n} -%}\n{%- set on_exception = ((vars.jinja_vars.config or {}).on_exception or \"\")|lower -%}\n\n{%- if vars.steps.status_yaml2json.output in ['',None] -%}\n  {%- do ret.update({\n    \"status\":\"Fail\",\n    \"output_status\":\"Incomplete\",\n    \"output_status_message\":\n      \"Output Status YAML Null. See administrator.\",\n    \"done\": true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.exception -%}\n  {%- do ret.update({\n    \"output_status\":\"Exceptions Found\"\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.fail -%}\n  {%- do ret.update({\n    \"status\":\"Fail\",\n    \"done\":true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.abort -%}\n  {%- do ret.update({\n    \"status\":\"Abort\",\n    \"done\":true\n  }) -%}\n{%- endif -%}\n\n{%- if not ret.done and \"status\" in vars.steps.status_yaml2json.output -%}\n  {%- do ret.update({\"status\":\n          vars.steps.status_yaml2json.output.status}) \n  -%}\n{%- endif -%}\n\n{%- if not ret.done and vars.steps.status_yaml2json.output.exception and on_exception in [\"fail\", \"abort\"] -%}\n  {%- do ret.update({\n    \"status\": on_exception|capitalize\n  }) -%}\n{%- endif -%}\n{%- do ret.update({\"done\": true}) -%}\n\n{{ret}}"
             },
             "status": null,
             "top": "380",
@@ -136,7 +136,9 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputTemplateHTML}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
+                "step_variables": {
+                    "jinja_vars": "{%- set ret = vars.jinja_vars -%}\n{%- do ret.output.update({\n  \"html\":vars.steps.render_jinja_HTML.output\n}) -%}\n{{ret}}"
+                },
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -160,7 +162,9 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputTemplateJSON}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
+                "step_variables": {
+                    "jinja_vars": "{%- set ret = vars.jinja_vars -%}\n{%- do ret.output.update({\n  \"json\":vars.steps.render_jinja_JSON.output\n}) -%}\n{{ret}}"
+                },
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -184,7 +188,9 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputTemplateMarkdown}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
+                "step_variables": {
+                    "jinja_vars": "{%- set ret = vars.jinja_vars -%}\n{%- do ret.output.update({\n  \"markdown\":vars.steps.render_jinja_MARKDOWN.output\n}) -%}\n{{ret}}"
+                },
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -232,7 +238,9 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputTemplateText}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
+                "step_variables": {
+                    "jinja_vars": "{%- set ret = vars.jinja_vars -%}\n{%- do ret.output.update({\n  \"text\":vars.steps.render_jinja_TEXT.output\n}) -%}\n{{ret}}"
+                },
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -251,7 +259,7 @@
             "arguments": {
                 "tags": "{{vars.steps.find_step[0].recordTags}}",
                 "step_fqid": "{{vars.steps.find_step[0]['@id']}}",
-                "jinja_vars": "{%- set ret = {} -%}\n{%- if vars.steps.find_step[0].jinjaVars not in ['',None] -%}\n{%- set ret = vars.steps.find_step[0].jinjaVars -%}\n{%- endif -%}\n{%- do ret.update({\"output\":vars.steps.find_step[0].outputSourceData}) -%}\n{{ret}}",
+                "jinja_vars": "{%- set ret = {} -%}\n{%- if vars.steps.find_step[0].jinjaVars not in ['',None] -%}\n{%- set ret = vars.steps.find_step[0].jinjaVars -%}\n{%- endif -%}\n{%- do ret.update(\n  {\n    \"output_source_data\":vars.steps.find_step[0].outputSourceData,\n    \"output\":{\n      \"json\":'',\n      \"html\":'',\n      \"text\":'',\n      \"markdown\":'',\n    }\n  }\n) -%}\n{{ret}}",
                 "step_status": "{{vars.steps.find_step[0].status.itemValue}}"
             },
             "status": null,
