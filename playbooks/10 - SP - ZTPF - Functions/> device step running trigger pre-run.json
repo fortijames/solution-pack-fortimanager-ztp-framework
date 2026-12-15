@@ -39,7 +39,7 @@
             },
             "status": null,
             "top": "640",
-            "left": "540",
+            "left": "900",
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
             "group": null,
             "uuid": "4e01df57-9373-4ec2-91d5-ba415f2290b3"
@@ -65,7 +65,8 @@
                     "__selectFields": [
                         "type",
                         "id",
-                        "actionOutputType"
+                        "actionOutputType",
+                        "preparationStatusTemplate"
                     ]
                 },
                 "module": "ztpf_automation_actions?$limit=1",
@@ -97,7 +98,7 @@
             },
             "status": null,
             "top": "480",
-            "left": "540",
+            "left": "900",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "e0c9e8dd-7e2b-497d-9153-36a9f96410ec"
@@ -128,12 +129,58 @@
         },
         {
             "@type": "WorkflowStep",
+            "name": "preparation jinja vars",
+            "description": null,
+            "arguments": {
+                "when": "{{ vars.steps.find_action[0].preparationStatusTemplate }}",
+                "arguments": {
+                    "device_id": "{{vars.device_id}}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/7b1c12a7-a422-45f4-87e4-96f01a4c03f2"
+            },
+            "status": null,
+            "top": "520",
+            "left": "460",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "2fa23dd9-1a55-4e10-bbe6-832658e427fb"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "preparation status",
+            "description": null,
+            "arguments": {
+                "when": "{{ vars.steps.find_action[0].preparationStatusTemplate }}",
+                "arguments": {
+                    "script_vars": "{{vars.steps.preparation_jinja_vars.output}}",
+                    "yaml2json_flag": true,
+                    "script_template": "{{vars.steps.find_action[0].preparationStatusTemplate}}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
+            },
+            "status": null,
+            "top": "620",
+            "left": "460",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "ef2dbd5c-de50-4974-8d3d-9e9bcf823ed1"
+        },
+        {
+            "@type": "WorkflowStep",
             "name": "return",
             "description": null,
             "arguments": {
-                "output": "",
+                "output": "{{vars.complete_step_args}}",
                 "params": "{{vars.input.params}}",
-                "status": "{\"error\":false,\"msg\":\"ok\"}"
+                "status": "{#- Pre-run smoke checks on complete_step_args before returning -#}\n{%- set errors = [] -%}\n{%- set csa = vars.complete_step_args if vars.complete_step_args is mapping else {} -%}\n{%- if not csa -%}\n{%- do errors.append(\"complete_step_args is missing or empty\") -%}\n{%- else -%}\n{%- if csa.input is not mapping -%}\n{%- do errors.append(\"complete_step_args.input is missing or not a dict\") -%}\n{%- endif -%}\n{%- if csa.config is not mapping -%}\n{%- do errors.append(\"complete_step_args.config is missing or not a dict\") -%}\n{%- else -%}\n{%- for k in [\"render_script_on_preparing\", \"render_script_on_running\", \"sync_source_data_device\", \"reporting_step\"] -%}\n{%- if csa.config[k] is not defined -%}\n{%- do errors.append(\"config.\" ~ k ~ \" is missing\") -%}\n{%- elif csa.config[k] is not boolean -%}\n{%- do errors.append(\"config.\" ~ k ~ \" is not true\/false: \" ~ csa.config[k]) -%}\n{%- endif -%}\n{%- endfor -%}\n{%- if csa.config.wait_check_time is not defined -%}\n{%- do errors.append(\"config.wait_check_time is missing\") -%}\n{%- elif csa.config.wait_check_time is boolean or csa.config.wait_check_time is not number or csa.config.wait_check_time <= 0 -%}\n{%- do errors.append(\"config.wait_check_time is not a positive number: \" ~ csa.config.wait_check_time) -%}\n{%- endif -%}\n{%- if csa.config.on_exception is not defined -%}\n{%- do errors.append(\"config.on_exception is missing\") -%}\n{%- elif csa.config.on_exception not in [\"fail\", \"abort\", \"continue\"] -%}\n{%- do errors.append(\"config.on_exception is not fail\/abort\/continue: \" ~ csa.config.on_exception) -%}\n{%- endif -%}\n{%- endif -%}\n{%- endif -%}\n{%- for k in [\"device_id\", \"step_fqid\", \"automation_id\"] -%}\n{%- if not vars[k] -%}\n{%- do errors.append(\"var \" ~ k ~ \" is empty\") -%}\n{%- endif -%}\n{%- endfor -%}\n{%- if errors -%}\nerror: {{errors | join(\"; \")}}\n{%- else -%}\n{{globalVars.ztpf_return_status_default}}\n{%- endif -%}"
             },
             "status": null,
             "top": "120",
@@ -151,6 +198,7 @@
                 "step_fqid": "{{vars.input.params['trigger_step_input_record']['@id']}}",
                 "on_exception": "{{ vars.step_args_json.config.on_exception or \"continue\" }}",
                 "automation_id": "{{vars.input.params['trigger_step_input_record']['ztpfAutomationActions'].id}}",
+                "return_status": "{{globalVars.ztpf_return_status_default}}",
                 "reporting_step": "{%- set ret = false -%}\n{%- if vars.step_args_json.config.reporting_step == true -%}\n  {%- set ret = true -%}\n{%- endif -%}\n{{ret}}",
                 "refresh_step_script": "{%- set ret = false -%}\n{%- if vars.input.params['trigger_step_input_record'].script in ['',None] -%}\n  {%- set ret = true -%}\n{%- elif vars.step_args_json.config.render_script_on_running == true -%}\n  {%- set ret = true -%}\n{%- endif -%}\n{{ret}}",
                 "sync_source_data_device": "{%- set ret = false -%}\n{%- if vars.step_args_json.config.sync_source_data_device == true -%}\n  {%- set ret = true -%}\n{%- endif -%}\n{{ret}}"
@@ -185,11 +233,13 @@
         },
         {
             "@type": "WorkflowStep",
-            "name": "step ready",
+            "name": "step prerun done",
             "description": null,
-            "arguments": [],
+            "arguments": {
+                "complete_step_args": "{%- set defaults = {\n  \"render_script_on_preparing\": false,\n  \"render_script_on_running\": false,\n  \"sync_source_data_device\": false,\n  \"wait_check_time\": 60,\n  \"reporting_step\": false,\n  \"on_exception\": \"continue\",\n  \"skip_action\": false\n} -%}\n{%- set cfg = defaults | combine(vars.step_args_json.config or {}) -%}\n{%- set prep = {} -%}\n{%- set p = vars.steps.preparation_status.output -%}\n{%- if p is mapping -%}\n{%- set prep = p -%}\n{%- endif -%}\n{%- set ret = {\n  \"input\": vars.step_args_json.input or {},\n  \"config\": cfg,\n  \"preparation_status\": prep\n} -%}\n{{ret}}"
+            },
             "status": null,
-            "top": "460",
+            "top": "380",
             "left": "60",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
@@ -204,8 +254,8 @@
                     {
                         "option": "No",
                         "default": true,
-                        "step_iri": "\/api\/3\/workflow_steps\/65f82e95-951b-4325-b6ed-15b848bb2e4d",
-                        "step_name": "step ready"
+                        "step_iri": "\/api\/3\/workflow_steps\/2fa23dd9-1a55-4e10-bbe6-832658e427fb",
+                        "step_name": "preparation jinja vars"
                     },
                     {
                         "option": "Yes",
@@ -213,12 +263,11 @@
                         "condition": "{{ vars.refresh_step_script }}",
                         "step_name": "get jinja_vars and script"
                     }
-                ],
-                "step_variables": []
+                ]
             },
             "status": null,
             "top": "380",
-            "left": "540",
+            "left": "900",
             "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
             "group": null,
             "uuid": "c85f6808-de4a-4648-a514-c365ef431db0"
@@ -234,7 +283,7 @@
             },
             "status": null,
             "top": "560",
-            "left": "540",
+            "left": "900",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "632ed909-4832-47ee-9e3c-50b2cdc0b0fb"
@@ -280,8 +329,8 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "380",
-            "left": "840",
+            "top": "320",
+            "left": "1220",
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
             "group": null,
             "uuid": "2c4ea334-993c-4aaa-a263-a47e562f0c87"
@@ -290,13 +339,13 @@
     "routes": [
         {
             "@type": "WorkflowRoute",
-            "name": "add vars and script to step -> step ready",
-            "targetStep": "\/api\/3\/workflow_steps\/65f82e95-951b-4325-b6ed-15b848bb2e4d",
+            "name": "add vars and script to step -> preparation jinja vars",
+            "targetStep": "\/api\/3\/workflow_steps\/2fa23dd9-1a55-4e10-bbe6-832658e427fb",
             "sourceStep": "\/api\/3\/workflow_steps\/4e01df57-9373-4ec2-91d5-ba415f2290b3",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "8a620ce8-e6b3-422e-b37b-4b8022969c5e"
+            "uuid": "1cc396c4-20aa-44e5-84ef-7a9432eeba19"
         },
         {
             "@type": "WorkflowRoute",
@@ -327,6 +376,26 @@
             "isExecuted": false,
             "group": null,
             "uuid": "fe634a36-d3c6-4af1-81c3-c8bddc7e8d58"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "preparation jinja vars -> preparation status",
+            "targetStep": "\/api\/3\/workflow_steps\/ef2dbd5c-de50-4974-8d3d-9e9bcf823ed1",
+            "sourceStep": "\/api\/3\/workflow_steps\/2fa23dd9-1a55-4e10-bbe6-832658e427fb",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "e05e248c-a0d8-49aa-86f3-775a4f5d01c3"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "preparation status -> step prerun done",
+            "targetStep": "\/api\/3\/workflow_steps\/65f82e95-951b-4325-b6ed-15b848bb2e4d",
+            "sourceStep": "\/api\/3\/workflow_steps\/ef2dbd5c-de50-4974-8d3d-9e9bcf823ed1",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "d47ca405-21f9-46ca-90a5-08810e63e36d"
         },
         {
             "@type": "WorkflowRoute",
@@ -370,13 +439,13 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step script needed -> step ready",
-            "targetStep": "\/api\/3\/workflow_steps\/65f82e95-951b-4325-b6ed-15b848bb2e4d",
+            "name": "step script needed -> preparation jinja vars",
+            "targetStep": "\/api\/3\/workflow_steps\/2fa23dd9-1a55-4e10-bbe6-832658e427fb",
             "sourceStep": "\/api\/3\/workflow_steps\/c85f6808-de4a-4648-a514-c365ef431db0",
-            "label": "No",
+            "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "ba87b451-90e5-406c-9cfa-1f78d5c4e940"
+            "uuid": "275cb830-2312-45ce-968c-02b63e5dadd8"
         },
         {
             "@type": "WorkflowRoute",
@@ -413,17 +482,17 @@
         {
             "@type": "WorkflowGroup",
             "name": "Details",
-            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false\n  on_exception: fail or abort or continue",
+            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false\n  on_exception: fail or abort or continue\n  skip_action: true or false",
             "type": "note",
             "isCollapsed": false,
             "hasTriggerStep": false,
             "hideInLogs": false,
             "metadata": [],
             "reusable": false,
-            "top": "120",
+            "top": "100",
             "left": "340",
-            "height": "253",
-            "width": "497",
+            "height": "273",
+            "width": "498",
             "uuid": "6ce1758f-0bf1-4669-8e63-1d957a5a9186",
             "recordTags": []
         },
@@ -438,7 +507,7 @@
             "metadata": [],
             "reusable": false,
             "top": "440",
-            "left": "840",
+            "left": "1200",
             "height": "149",
             "width": "474",
             "uuid": "75b2e20d-c73c-4d0c-bdaf-36b81448e84d",

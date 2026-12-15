@@ -88,7 +88,8 @@
                         "ztpfDevices",
                         "status",
                         "id",
-                        "ztpfAutomationActions"
+                        "ztpfAutomationActions",
+                        "outputText"
                     ]
                 },
                 "module": "ztpf_device_automation_steps?$limit=1",
@@ -107,7 +108,7 @@
             "name": "render action output",
             "description": null,
             "arguments": {
-                "when": "{{\"Fail\" not in vars.current_status}}",
+                "when": "{{ vars.current_status not in vars.no_render_states }}",
                 "arguments": {
                     "device_step_id": "{{vars.device_step_id}}"
                 },
@@ -170,7 +171,8 @@
                 "automation_id": "{{vars.steps.find_step[0].ztpfAutomationActions.id}}",
                 "current_status": "{{vars.steps.find_step[0].status.itemValue}}",
                 "device_step_id": "{{vars.steps.find_step[0].id}}",
-                "device_step_fqid": "{{vars.steps.find_step[0]['@id']}}"
+                "device_step_fqid": "{{vars.steps.find_step[0]['@id']}}",
+                "no_render_states": "{%- set ret = [\"Fail\", \"Skip\"] -%}{{ret}}"
             },
             "status": null,
             "top": "40",
@@ -178,6 +180,32 @@
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "60bb456d-1682-49ea-b182-30aeb7a330d6"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "skip output status",
+            "description": null,
+            "arguments": {
+                "when": "{{ vars.current_status == \"Skip\" }}",
+                "resource": {
+                    "outputStatus": "{{\"ztpfDeviceStepOutputStatus\" | picklist(\"Incomplete\", \"@id\")}}",
+                    "outputStatusMessage": "{{vars.steps.find_step[0].outputText or \"Action skipped by stepARGS config (skip_action: true).\"}}"
+                },
+                "operation": "Append",
+                "collection": "{{vars.device_step_fqid}}",
+                "__recommend": [],
+                "collectionType": "\/api\/3\/ztpf_device_automation_steps",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                },
+                "step_variables": []
+            },
+            "status": null,
+            "top": "140",
+            "left": "920",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "11a24739-a4e0-4cd1-b3ba-b4615793c5a3"
         },
         {
             "@type": "WorkflowStep",
@@ -206,7 +234,7 @@
             "description": null,
             "arguments": {
                 "step_time": "{% macro human_time(total_seconds) -%}\n    {%- set total_seconds = total_seconds | int -%}\n    {%- set days = total_seconds \/\/ 86400 -%}\n    {%- set hours = (total_seconds % 86400) \/\/ 3600 -%}\n    {%- set minutes = (total_seconds % 3600) \/\/ 60 -%}\n    {%- set seconds = total_seconds % 60 -%}\n\n    {%- set out = [] -%}\n\n    {%- if days > 0 -%}\n        {%- set _ = out.append(days ~ \"d\") -%}\n    {%- endif -%}\n\n    {%- if hours > 0 -%}\n        {%- set _ = out.append(hours ~ \"h\") -%}\n    {%- endif -%}\n\n    {%- if minutes > 0 -%}\n        {%- set _ = out.append(minutes ~ \"m\") -%}\n    {%- endif -%}\n\n    {%- if total_seconds < 600 and seconds > 0 -%}\n        {%- set _ = out.append(seconds ~ \"s\") -%}\n    {%- endif -%}\n\n    {%- if out | length == 0 -%}\n        0s\n    {%- else -%}\n        {{ out | join(\" \") }}\n    {%- endif -%}\n{%- endmacro %}\n\n{%- set step_seconds = vars.steps.update_step_stop.stepStopTimestamp\n - vars.steps.update_step_stop.stepStartTimestamp -%}\n\n{%- set total_seconds = step_seconds -%}\n{{human_time(total_seconds )}}",
-                "step_status": "{%- set ret = \"Complete\" -%}\n{%- set step_output_status = vars.steps.render_action_output.status.itemValue -%}\n\n{%- if vars.steps.update_step_stop.outputSourceData.output.error or \"Fail\" in vars.current_status or \"Fail\" in step_output_status -%}\n{%- set ret = \"Fail\" -%}\n{%- elif \"Abort\" in step_output_status -%}\n{%- set ret = \"Abort\" -%}\n{%- endif -%}\n\n{{ret}}",
+                "step_status": "{%- set ret = \"Complete\" -%}\n{%- if vars.current_status == \"Skip\" -%}\n{%- set ret = \"Skip\" -%}\n{%- else -%}\n{%- set step_output_status = vars.steps.render_action_output.status.itemValue -%}\n{%- if vars.steps.update_step_stop.outputSourceData.output.error or \"Fail\" in vars.current_status or \"Fail\" in step_output_status -%}\n{%- set ret = \"Fail\" -%}\n{%- elif \"Abort\" in step_output_status -%}\n{%- set ret = \"Abort\" -%}\n{%- endif -%}\n{%- endif -%}\n{{ret}}",
                 "step_time_seconds": "{%- set step_seconds = vars.steps.update_step_stop.stepStopTimestamp\n - vars.steps.update_step_stop.stepStartTimestamp \n-%}\n\n{{step_seconds}}"
             },
             "status": null,
@@ -231,7 +259,7 @@
                     {
                         "option": "Complete",
                         "step_iri": "\/api\/3\/workflow_steps\/cbfe4271-7ea7-48f5-b3f0-0429641b61f2",
-                        "condition": "{{ \"Complete\" in vars.step_status }}",
+                        "condition": "{{ \"Complete\" in vars.step_status or vars.step_status == \"Skip\" }}",
                         "step_name": "run next automation step"
                     },
                     {
@@ -352,6 +380,16 @@
         },
         {
             "@type": "WorkflowRoute",
+            "name": "skip output status -> render action output",
+            "targetStep": "\/api\/3\/workflow_steps\/50902f0b-7175-4295-b773-daa0749cfd95",
+            "sourceStep": "\/api\/3\/workflow_steps\/11a24739-a4e0-4cd1-b3ba-b4615793c5a3",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "57a96304-c1a1-4ce6-a196-0567ee7e3e90"
+        },
+        {
+            "@type": "WorkflowRoute",
             "name": "Start -> find step",
             "targetStep": "\/api\/3\/workflow_steps\/0ea4260d-055f-46ce-9ab4-07b9dbd94e65",
             "sourceStep": "\/api\/3\/workflow_steps\/21cc7345-aab8-4a37-b787-677fa9176eee",
@@ -392,13 +430,13 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "update step stop -> render action output",
-            "targetStep": "\/api\/3\/workflow_steps\/50902f0b-7175-4295-b773-daa0749cfd95",
+            "name": "update step stop -> skip output status",
+            "targetStep": "\/api\/3\/workflow_steps\/11a24739-a4e0-4cd1-b3ba-b4615793c5a3",
             "sourceStep": "\/api\/3\/workflow_steps\/109a2b64-a442-4f46-a347-d6eb7ee17b3a",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "f49e0451-b4da-4788-ae2d-6bbd12efd24f"
+            "uuid": "73c8c4f0-075d-4c4c-a27d-9c799d0af378"
         }
     ],
     "groups": [

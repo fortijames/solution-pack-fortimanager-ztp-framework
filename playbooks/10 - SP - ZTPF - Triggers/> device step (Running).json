@@ -17,31 +17,18 @@
     "steps": [
         {
             "@type": "WorkflowStep",
-            "name": "automation playbook found",
+            "name": "no playbook fail",
             "description": null,
             "arguments": {
-                "conditions": [
-                    {
-                        "option": "No",
-                        "default": true,
-                        "step_iri": "\/api\/3\/workflow_steps\/49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f",
-                        "step_name": "no step automation"
-                    },
-                    {
-                        "option": "Yes",
-                        "step_iri": "\/api\/3\/workflow_steps\/7cc089cd-2dba-4f99-9899-5b8d310ec01d",
-                        "condition": "{{ vars.run_playbook is defined and vars.run_playbook != '' }}",
-                        "step_name": "run action"
-                    }
-                ],
-                "step_variables": []
+                "no_run_msg": "Please see administrator. No Automation Playbook defined for Trigger Key `{{vars.input.records[0].triggerKey}}`.",
+                "no_run_status": "Fail"
             },
             "status": null,
-            "top": "160",
-            "left": "1040",
-            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "top": "200",
+            "left": "740",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
-            "uuid": "7550da45-4044-49be-af27-eabab9a2b05a"
+            "uuid": "1670149b-02fe-4853-bb77-4c23c45bc3df"
         },
         {
             "@type": "WorkflowStep",
@@ -49,9 +36,9 @@
             "description": null,
             "arguments": {
                 "resource": {
-                    "status": "\/api\/3\/picklists\/30515ef9-5192-4329-86db-9a47b6c8db65",
-                    "outputText": "{{vars.missing_automation_error_msg}}",
-                    "outputMarkdown": "**{{vars.missing_automation_error_msg}}**",
+                    "status": "{{\"ztpfDeviceStepStatus\" | picklist(vars.no_run_status, \"@id\")}}",
+                    "outputText": "{{vars.no_run_msg}}",
+                    "outputMarkdown": "**{{vars.no_run_msg}}**",
                     "stepStopTimestamp": "{{arrow.utcnow().int_timestamp}}"
                 },
                 "operation": "Append",
@@ -64,8 +51,8 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "140",
-            "left": "520",
+            "top": "160",
+            "left": "420",
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
             "group": null,
             "uuid": "49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f"
@@ -97,11 +84,45 @@
                 "workflowReference": "{{vars.run_playbook}}"
             },
             "status": null,
-            "top": "220",
-            "left": "520",
+            "top": "340",
+            "left": "1060",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "7cc089cd-2dba-4f99-9899-5b8d310ec01d"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "running step check",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "Skip",
+                        "step_iri": "\/api\/3\/workflow_steps\/91dc4740-4a2f-4645-a64e-d6fc31bfbdd6",
+                        "condition": "{{ vars.steps.step_trigger_pre_run.output.config.skip_action == true or (vars.steps.step_trigger_pre_run.output.preparation_status or {}).skip == true }}",
+                        "step_name": "skip step"
+                    },
+                    {
+                        "option": "Run",
+                        "step_iri": "\/api\/3\/workflow_steps\/7cc089cd-2dba-4f99-9899-5b8d310ec01d",
+                        "condition": "{{ vars.run_playbook is defined and vars.run_playbook != '' }}",
+                        "step_name": "run action"
+                    },
+                    {
+                        "option": "No Playbook",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/1670149b-02fe-4853-bb77-4c23c45bc3df",
+                        "step_name": "no playbook fail"
+                    }
+                ],
+                "step_variables": []
+            },
+            "status": null,
+            "top": "160",
+            "left": "1060",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "7550da45-4044-49be-af27-eabab9a2b05a"
         },
         {
             "@type": "WorkflowStep",
@@ -119,6 +140,21 @@
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
             "uuid": "1925abf8-1b21-4cee-8150-af70a3dc71d2"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "skip step",
+            "description": null,
+            "arguments": {
+                "no_run_msg": "{%- set ps = vars.steps.step_trigger_pre_run.output.preparation_status or {} -%}\n{%- if ps.skip == true -%}\n{{ ps.message or \"Action skipped by preparation status.\" }}\n{%- else -%}\nAction skipped by stepARGS config (skip_action: true).\n{%- endif -%}",
+                "no_run_status": "Skip"
+            },
+            "status": null,
+            "top": "120",
+            "left": "740",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "91dc4740-4a2f-4645-a64e-d6fc31bfbdd6"
         },
         {
             "@type": "WorkflowStep",
@@ -215,7 +251,7 @@
             },
             "status": null,
             "top": "40",
-            "left": "1040",
+            "left": "980",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "c4087ae9-bc90-4408-9609-92bd95353ad6"
@@ -242,8 +278,8 @@
                 "step_variables": []
             },
             "status": null,
-            "top": "340",
-            "left": "720",
+            "top": "280",
+            "left": "740",
             "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
             "group": null,
             "uuid": "173b6825-a9e9-45aa-8340-704da952e369"
@@ -319,7 +355,7 @@
             },
             "status": null,
             "top": "480",
-            "left": "720",
+            "left": "740",
             "stepType": "\/api\/3\/workflow_step_types\/6832e556-b9c7-497a-babe-feda3bd27dbf",
             "group": null,
             "uuid": "8a98604e-ef05-4308-ab99-da8178d29881"
@@ -342,6 +378,16 @@
     "routes": [
         {
             "@type": "WorkflowRoute",
+            "name": "no playbook fail -> no step automation",
+            "targetStep": "\/api\/3\/workflow_steps\/49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f",
+            "sourceStep": "\/api\/3\/workflow_steps\/1670149b-02fe-4853-bb77-4c23c45bc3df",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "9410cb83-cafc-4638-9cae-5d6ef8c51275"
+        },
+        {
+            "@type": "WorkflowRoute",
             "name": "no step automation -> step post_run",
             "targetStep": "\/api\/3\/workflow_steps\/c281faff-592c-49e7-bef0-2553b0a98856",
             "sourceStep": "\/api\/3\/workflow_steps\/49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f",
@@ -362,6 +408,26 @@
         },
         {
             "@type": "WorkflowRoute",
+            "name": "running step check -> no playbook fail",
+            "targetStep": "\/api\/3\/workflow_steps\/1670149b-02fe-4853-bb77-4c23c45bc3df",
+            "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f814f4a4-75b6-485d-a7a2-f30c0ec897de"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "running step check -> skip step",
+            "targetStep": "\/api\/3\/workflow_steps\/91dc4740-4a2f-4645-a64e-d6fc31bfbdd6",
+            "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "191f3e41-5909-483b-ab6b-5a1376c05a73"
+        },
+        {
+            "@type": "WorkflowRoute",
             "name": "setup vars -> step trigger pre_run",
             "targetStep": "\/api\/3\/workflow_steps\/c4087ae9-bc90-4408-9609-92bd95353ad6",
             "sourceStep": "\/api\/3\/workflow_steps\/1925abf8-1b21-4cee-8150-af70a3dc71d2",
@@ -369,6 +435,16 @@
             "isExecuted": false,
             "group": null,
             "uuid": "e877990a-ae56-4e6d-a01c-c3454a4b81aa"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "skip step -> no step automation",
+            "targetStep": "\/api\/3\/workflow_steps\/49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f",
+            "sourceStep": "\/api\/3\/workflow_steps\/91dc4740-4a2f-4645-a64e-d6fc31bfbdd6",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "42704816-d870-4e8c-b768-d2bc02cf7a6b"
         },
         {
             "@type": "WorkflowRoute",
@@ -429,16 +505,6 @@
             "isExecuted": false,
             "group": null,
             "uuid": "76df2207-fc15-4833-bb95-926a3e00e936"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "trigger key playbook found -> no step automation",
-            "targetStep": "\/api\/3\/workflow_steps\/49276c2a-e1e4-47d0-9e5f-9d407f7b9a7f",
-            "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
-            "label": "No",
-            "isExecuted": false,
-            "group": null,
-            "uuid": "d954aee1-5e4c-4955-a698-19c60829dc1e"
         },
         {
             "@type": "WorkflowRoute",
@@ -509,8 +575,8 @@
             "hideInLogs": false,
             "metadata": [],
             "reusable": false,
-            "top": "340",
-            "left": "980",
+            "top": "560",
+            "left": "680",
             "height": "212",
             "width": "387",
             "uuid": "b0de859b-dbce-41fb-91a1-f8b779c0f4aa",
