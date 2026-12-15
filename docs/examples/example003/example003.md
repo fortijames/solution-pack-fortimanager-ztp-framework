@@ -296,7 +296,7 @@ Run the profile on a device. The framework creates a [Run Group](../../modules/r
 
 What to check, step by step (report contents are representative — the exact rows depend on your device):
 
-1. **Loopback Report (Pre)** — the report lists the loopbacks the device already has; a fresh device renders `(no loopback interfaces found)`.
+1. **Loopback Report (Pre)** — the report lists every loopback on the device, including ones the example didn't create; a fresh device renders `(no loopback interfaces found)`.
 2. **Create Next SingleLo Interface** — the DeviceDB script ran the rendered `config system interface` payload; the status template reports success with the task ID.
 3. **Install DeviceDB** — the install task summary shows the line history completing with no errors.
 4. **Loopback Report (Post)** — the report now includes the new `SingleLo<n>` row with its address and description.

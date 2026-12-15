@@ -46,13 +46,30 @@ config:
 
 | Config option | Values | Default | Description |
 | ------------- | ------ | ------- | ----------- |
-| render_script_on_preparing | true / false | false | Render the script payload during the Preparing phase instead of when the step runs. Useful to review the payload before execution. |
-| render_script_on_running | true / false | false | Re-render the script payload when the step runs, even if it was already rendered while preparing. |
-| sync_source_data_device | true / false | false | Synchronize the device Source Data from the Manager before the step runs. |
-| wait_check_time | seconds | 60 | Interval between Wait Checks when a step is in a Wait status. |
-| reporting_step | true / false | false | Mark the step as a reporting step so it is considered in reports. |
+| render_script_on_preparing | true / false | false | Render the script payload during the Preparing phase instead of when the step runs. Speeds up step running by moving the render earlier, and lets the operator review the payload before it runs. |
+| wait_check_time | seconds | 60 | When the step triggers a Wait status, the seconds between each Wait Check before the step is set back to Running. |
+| sync_source_data_device | true / false | false | Synchronize the device Source Data from the Manager before the step runs, in case it has changed. |
+| render_script_on_running | true / false | false | A script rendered during preparation is reused as-is when the step runs. Set to true to force the script to be rendered again at run time instead of reusing the staged one. |
+| reporting_step | true / false | false | Flag the step as the run group's reporting step — sets the step's Reporting Step flag, visible on the step and run group records. |
+| on_exception | fail / abort / continue | continue | How an exception reported by the action is handled: fail ends the step as Fail, abort ends it as Abort, continue (the default) leaves the step Complete with Exception Status Exceptions Found. |
+| skip_action | true / false | false | Skip this step: it records Skip / Incomplete with the message `Action skipped by stepARGS config (skip_action: true).` and the run group continues with the next step. A step can also be skipped dynamically without stepARGS — see [Skipping a Step](#skipping-a-step). |
 
 The `Configure stepARGs Help` button on a step lists these options and updates the Step ARGS field for you.
+
+## Skipping a Step
+
+A step can be skipped two ways, and both land the same way in the run: the step records `Skip` with Exception Status `Incomplete`, the skip reason becomes the Output Status Message, and the run group continues with the next step. A skipped step chains like a completed one, and its output templates are not rendered.
+
+**Static, through Step ARGS** — set `skip_action: true` under `config:`:
+
+```yaml
+config:
+  skip_action: true
+```
+
+The step records the fixed message `Action skipped by stepARGS config (skip_action: true).`
+
+**Dynamic, through the action** — the action's [Preparation Status Template](./automation_actions.md#preparation-status-template) is rendered by the step pre-run with the device's context; when it renders `skip: true`, the step is skipped and the template's `message` becomes the skip reason. Use it when the decision depends on the device — for example, skip validation steps on devices that carry a `skip_step:true` metadata record.
 
 ## Working with Profile Steps
 

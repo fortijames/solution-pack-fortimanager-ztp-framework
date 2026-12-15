@@ -177,7 +177,7 @@ Run the profile on a device — real or model. The framework creates a [Run Grou
 
 What to check, step by step (outputs below are representative — the exact rows depend on your device):
 
-1. **Loopback Report (Pre)** — the report lists the loopbacks the device already has. On the device from Example 1 that is `TestLo1`:
+1. **Loopback Report (Pre)** — the report lists every loopback on the device — not just the ones this example creates. On the device from Example 1 that is `TestLo1`:
 2. **Create Test Loopback** — the DeviceDB script ran the rendered config; the status template reports the task ID.
 3. **Install DeviceDB** — the install task completes with no errors.
 4. **Loopback Report (Post)** — the report now includes the new `TestLo2` row.

@@ -36,6 +36,8 @@ step_data:
     # Find step data using one of the action details.
     step_number: <step number>          # Step number of the current rungroup for this device.
     step_name: <step name>              # Step name of the current rungroup for this device.
+    rungroup_scope: true                # Defaults to true: resolve within the current run group. Set false to search across run groups.
+    rungroup_id: <run group uuid>       # Optional: resolve within a specific run group instead of the current one.
     # Select data from the step record. If not provided all data available will be returned. 
     path: output.text     # the text to compare — see the path values above
   diffB:
@@ -58,7 +60,7 @@ exclude_regex:
   - '^\d+$'
 ```
 
-Only one selector per entry needs a value; the rest can be left empty or removed. `include_regex` and `exclude_regex` accept a list of regular expressions applied line by line before the diff runs.
+Only one selector per entry needs a value; the rest can be left empty or removed. `include_regex` and `exclude_regex` accept a list of regular expressions applied line by line before the diff runs. By default an entry resolves within the current run group; set `rungroup_scope: false` to search across run groups — useful to compare against a step from an earlier run — or give the entry its own `rungroup_id`.
 
 ## How It Runs
 

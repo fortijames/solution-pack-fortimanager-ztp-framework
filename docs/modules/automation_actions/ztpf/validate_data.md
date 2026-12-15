@@ -25,10 +25,11 @@ step_data:
   system_status:
     step_number: 1        # select the step by ONE of:
     step_name: ""         #   step_number within the profile
-    action_id: ""         #   action_id is teh simple ID of the action that can change on export/import.
+    action_id: ""         #   action_id is the simple ID of the action that can change on export/import.
     action_name: ""       #   action_name
     action_uuid: ""       #   action_uuid does not change on export/import.
     rungroup_id: ""       # optional: defaults to the current run group
+    rungroup_scope: true  # optional: set false to search across run groups
     revision_back: 1      # optional: read the step's data from a previous revision
     path: output.text     # the step field to read
   routing_table:
@@ -36,7 +37,7 @@ step_data:
     path: output.text
 ```
 
-Only one selector per entry needs a value; the rest can be left empty or removed.
+Only one selector per entry needs a value; the rest can be left empty or removed. By default an entry resolves within the current run group; set `rungroup_scope: false` to search across run groups — useful to gather a value from an earlier run — or give the entry its own `rungroup_id`.
 
 ## How It Runs
 

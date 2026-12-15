@@ -2,6 +2,16 @@
 |--------------------------------------------|
 
 # Change Log
+ - 20261215 (2.0.66)
+   - Add the step-skip feature: a step is skipped by `skip_action: true` in its stepARGS config, or dynamically by the action's new `Preparation Status Template` rendered by the step pre-run with the device's context; a skipped step records `Skip` / `Incomplete` with the skip reason and the run group continues with the next step. 
+   - Treat `Skip` like `Fail` in the step post-run — the output templates of a skipped step are not rendered — and chain past skipped steps like completed ones. 
+   - List every supported stepARGS config option in the `Configure stepARGS Helper` (7): `render_script_on_preparing`, `wait_check_time`, `sync_source_data_device`, `render_script_on_running`, `reporting_step`, `on_exception`, and `skip_action`. 
+   - Add `rungroup_scope` to step-data lookups: set `rungroup_scope: false` on a `step_data` entry in `Diff Step Output` or `Validate Data` to resolve it across run groups, and honor a per-entry `rungroup_id`. 
+   - Update the Automation Run Group Reporting dashboard to the `ztpRunReport` 1.0.60 widget and link the Template Map view beside the run reporting. 
+   - Expose `output_source_data` in the `Build with Jinja Editor` test prompt instead of `output`. 
+   - Rework the example docs for device models: the pre/post steps report loopback interfaces through the FortiManager API, so Examples 2–5 run unchanged on device models. 
+   - Remove the `FMG System Action Options` button playbook and restore the `Add Steps to Device from Profile` button label on the Devices layout. 
+
  - 20261203 (2.0.65)
    - Add a `Reseting` device status and a `> reset ztpf status on a device` function: the function sets the devices to `Reseting`, clears `ztpfRunning`, resets `ztpfArtifacts`, and re-reviews the devices. 
    - Run the `Reset Device ZTPF and Review` button through the reset function, and wire the button onto the Device detail layout's Playbook Execution Wizard. 

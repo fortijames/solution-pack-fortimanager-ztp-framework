@@ -16,7 +16,7 @@ Device Automation Steps are the runtime queue of ZTPF automation: one record per
 
 There is no master playbook that runs the queue top to bottom. Instead, each step's status transitions fire triggers, and the [Run Group](./run_groups.md) chains one step to the next. When a step reaches `Running`, its Trigger Key — the Category and Type of its [Automation Action](./automation_actions.md) — dispatches the playbook that performs the work.
 
-At preparation the step's Step ARGS are rendered with the device's data: the input values become `input.*` in the action's Jinja script, the rendered script is stored on the step, and the Jinja vars used are kept in `jinjaVars` for review and re-rendering. After the action runs, the raw output is stored in Output Source Data and rendered by the action's output templates into the Output Text, Markdown, HTML, and JSON fields; the Output Status Template evaluates the result to set Output Status and, on completion, the step records its duration and chains to the next step.
+At preparation the step's Step ARGS are rendered with the device's data: the input values become `input.*` in the action's Jinja script, the rendered script is stored on the step, and the Jinja vars used are kept in `jinjaVars` for review and re-rendering. After the action runs, the raw output is stored in Output Source Data and rendered by the action's output templates into the Output Text, Markdown, HTML, and JSON fields; the Output Status Template evaluates the result to set Output Status and, on completion, the step records its duration and chains to the next step. A step can also be skipped before its action runs — see [Skipping a Step](./automation_profile_steps.md#skipping-a-step).
 
 ![device automation steps field flow](../res/diagrams/device_automation_steps_fields.png)
 
@@ -39,6 +39,7 @@ The status field drives the whole framework. Each transition can fire a trigger:
 | Waiting Timer | The timer between wait checks is running. |
 | Cancel | The step was cancelled. |
 | Complete | Finished successfully. |
+| Skip | The step was skipped — by its Step ARGS config or the action's Preparation Status Template. The skip reason is the Output Status Message, and the run continues with the next step. |
 | Fail | Finished with an error. |
 | Abort | The run was aborted. |
 

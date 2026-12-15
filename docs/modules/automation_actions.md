@@ -65,6 +65,7 @@ Actions are dispatched by the generic `> device step (Running)` trigger: it look
 | Config Parameters | Text | No | YAML settings that a step using this action must fill in. |
 | Input Parameters | Text Area | No | Declares the input fields a step must provide. Usable in the script as `input.<fieldname>`. |
 | Script | Text Area | No | The Jinja script that produces the action payload. Format expectations vary by Type — for example, Diff Step Output expects YAML instructions. |
+| Preparation Status Template | Text Area | No | Jinja template rendered by the step pre-run, before the action dispatches; its YAML output can skip the step. Empty — or the default `skip: false` — means the step runs normally. See [Preparation Status Template](#preparation-status-template) below. |
 | **Output** | | | |
 | Output Template Text | Text Area | No | Jinja template that renders the step's Output Text field from the raw step output. |
 | Output Template Markdown | Text Area | No | Jinja template that renders the step's Output Markdown field from the raw step output. |
@@ -80,6 +81,26 @@ Actions are dispatched by the generic `> device step (Running)` trigger: it look
 | Automation Profile Steps | Related Records (`ztpf_automation_profile_steps`) | — | Profile steps that select this action. |
 | Device Automation Steps | Related Records (`ztpf_device_automation_steps`) | — | Device steps that have run this action. |
 | id, createDate, createUser, modifyDate, modifyUser | System | — | System-managed record details shown on the record's Details tab. |
+
+## Preparation Status Template
+
+The Preparation Status Template can skip a step before its action runs. The step pre-run renders it with the device's Jinja context, reads the result as YAML, and appends it to the step's prepared arguments as `preparation_status`. When the result has `skip: true`, the `(Running)` trigger skips the step: it records `Skip` with Exception Status `Incomplete`, uses the template's `message` as the skip reason, and the run group continues with the next step. See [Skipping a Step](./automation_profile_steps.md#skipping-a-step) for both skip methods side by side.
+
+- Empty — or the shipped default `skip: false` / `message: Not skipping step.` — and the step runs normally: the pre-run only renders the template when the field is non-empty.
+- The rendered output must be YAML with a `skip:` (true/false) and a `message:`. Keep messages plain YAML scalars without `: ` — quoted JSON-style messages break the YAML conversion.
+- **The render context is top-level**: write `record.metadata`, `record.device.name`, and `data.<datakey>` — not `vars.`-prefixed references. A `vars.`-prefixed reference silently evaluates falsy.
+
+Example — skip when the device carries a Device Metadata record named `skip_step:true`:
+
+```jinja
+{%- if 'skip_step:true' in record.metadata -%}
+skip: true
+message: Preparation status - metadata record skip_step:true found on device.
+{%- else -%}
+skip: false
+message: Not skipping step.
+{%- endif -%}
+```
 
 ## Output Status Template
 

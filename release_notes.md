@@ -3,6 +3,19 @@
 
 # What's New
 
+Release 2.0.66
+
+This release adds the step-skip feature and completes the stepARGS configuration surface. 
+
+- New step-skip feature: a step is skipped by `skip_action: true` in its stepARGS config, or dynamically by the action's new `Preparation Status Template` rendered by the step pre-run with the device's context; a skipped step records `Skip` / `Incomplete` with the skip reason and the run group continues with the next step. 
+- `Skip` is treated like `Fail` in the step post-run — the output templates of a skipped step are not rendered — and skipped steps are chained past like completed ones. 
+- The `Configure stepARGS Helper` now lists every supported config option (7): `render_script_on_preparing`, `wait_check_time`, `sync_source_data_device`, `render_script_on_running`, `reporting_step`, `on_exception`, and `skip_action`. 
+- `rungroup_scope` on step-data lookups: set `rungroup_scope: false` on a `step_data` entry in `Diff Step Output` or `Validate Data` to resolve it across run groups, with an optional per-entry `rungroup_id`. 
+- The Automation Run Group Reporting dashboard uses the `ztpRunReport` 1.0.60 widget and links the Template Map view beside the run reporting. 
+- The `Build with Jinja Editor` test prompt exposes `output_source_data` instead of `output`. 
+- Example docs reworked for device models: the pre/post steps report loopback interfaces through the FortiManager API, so Examples 2–5 run unchanged on device models. 
+- Removed the `FMG System Action Options` button playbook and restored the `Add Steps to Device from Profile` button label on the Devices layout. 
+
 Release 2.0.65
 
 This release adds device reset tooling and readiness tracking. 

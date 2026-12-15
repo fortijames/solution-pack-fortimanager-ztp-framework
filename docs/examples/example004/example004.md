@@ -147,7 +147,7 @@ Run the profile on a device. The framework creates a [Run Group](../../modules/r
 What to check, step by step (report contents are representative — the exact rows depend on your device):
 
 1. **Find Loopback Inputs** — the step's Output Source Data holds the rendered lookup report, and the device now has a `loopback_inputs` JSON metadata record. Open the device record and check its Metadata: name `loopback_inputs`, type JSON, value `{"key": "FG1", "value": "Change 4711", "lo_name": "SingleLo", "lo_supernet": "10.255.255.0/24"}`.
-2. **Loopback Report (Pre)** — the report lists the loopbacks the device already has; a fresh device renders `(no loopback interfaces found)`.
+2. **Loopback Report (Pre)** — the report lists every loopback on the device, including ones the example didn't create; a fresh device renders `(no loopback interfaces found)`.
 3. **Create Next SingleLo Interface** — the DeviceDB script ran the rendered config with the next free ID, driven by the metadata values.
 4. **Install DeviceDB** — the install task completes with no errors.
 5. **Loopback Report (Post)** — the report now includes the new `SingleLo<n>` row with its address and description.
