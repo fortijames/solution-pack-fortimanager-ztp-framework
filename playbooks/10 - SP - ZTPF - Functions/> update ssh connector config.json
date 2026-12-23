@@ -156,7 +156,7 @@
             "arguments": {
                 "output": "{%- set ret = {'config_name': vars.config_name, 'config_id': vars.config_id, 'action': vars.action, 'connector_id': vars.connector_id} -%}{{ret}}",
                 "params": "{{vars.input.params}}",
-                "status": "{#- Standard return status: global default on success, error yaml on failure -#}\n{%- if vars.config_id -%}\n{{globalVars.ztpf_return_status_default}}\n{%- else -%}\nerror: ssh connector config was not created or updated\n{%- endif -%}"
+                "status": "{#- Standard return status: global default on success, error yaml on failure -#}\n{%- if vars.config_id -%}\n{{globalVars.ztpf_return_status_default}}\n{%- else -%}\n{%- set ret = {} -%}\n{%- do ret.update({'error': true, 'message': 'ssh connector config was not created or updated'}) -%}\n{{ret}}\n{%- endif -%}"
             },
             "status": null,
             "top": "620",
@@ -307,7 +307,7 @@
         {
             "@type": "WorkflowGroup",
             "name": "Details",
-            "description": "Ensures the per-device ssh connector configuration exists and matches the resolved access values, for the SSH worker playbooks.\n\nIN (child_args): device = the device record name (config becomes ztpf_ssh_<device>) | host, port, username, password, private_key = the resolved access values.\n\nFLOW: Start - get connector detail - build config payload - config exists (update\/create) - return.\n\nThe payload mirrors the ssh connector's config schema (host, port, timeout 60, username, password, private_key). Existing configs (name match) are updated in place; otherwise the config is created.\n\nRETURN (standard trio): output = {config_name, config_id, action: created|updated, connector_id}; params = input echo; status = globalVars.ztpf_return_status_default on success, 'error: ...' yaml on failure.\n\nCALLERS: read vars.steps.<call step>.output.* (config_name, config_id, action).",
+            "description": "Ensures the per-device ssh connector configuration exists and matches the resolved access values, for the SSH worker playbooks.\n\nIN (child_args): device = the device record name (config becomes ztpf_ssh_<device>) | host, port, username, password, private_key = the resolved access values.\n\nFLOW: Start - get connector detail - build config payload - config exists (update\/create) - return.\n\nThe payload mirrors the ssh connector's config schema (host, port, timeout 60, username, password, private_key). Existing configs (name match) are updated in place; otherwise the config is created.\n\nRETURN (standard trio): output = {config_name, config_id, action: created|updated, connector_id}; params = input echo; status = ztpf_return_status_default on success, {'error': true, 'message': <error>} JSON on failure.\n\nCALLERS: read vars.steps.<call step>.output.* (config_name, config_id, action).",
             "type": "note",
             "isCollapsed": false,
             "hasTriggerStep": false,
