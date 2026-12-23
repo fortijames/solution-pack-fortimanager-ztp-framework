@@ -83,6 +83,12 @@
                                                                                                         "readOnly": false
                                                                                                     },
                                                                                                     {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    },
+                                                                                                    {
                                                                                                         "name": "type",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
@@ -340,7 +346,7 @@
                                                 "visible": true
                                             },
                                             "icon": "icon icon-settings",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
@@ -512,7 +518,15 @@
                                                                                         "filters": []
                                                                                     },
                                                                                     "ztpf_automation_actions": {
-                                                                                        "sort": [],
+                                                                                        "sort": [
+                                                                                            {
+                                                                                                "direction": "DESC",
+                                                                                                "field": "modifyDate",
+                                                                                                "sort": {
+                                                                                                    "direction": "DESC"
+                                                                                                }
+                                                                                            }
+                                                                                        ],
                                                                                         "limit": 30,
                                                                                         "logic": "AND",
                                                                                         "filters": []
@@ -521,17 +535,19 @@
                                                                                 "enableHorizontalScroll": []
                                                                             }
                                                                         }
-                                                                    ]
+                                                                    ],
+                                                                    "style": "col-lg-12"
                                                                 }
                                                             ],
-                                                            "wid": "65e545ce-d85f-47c8-b18b-08e7e2964f13"
+                                                            "wid": "65e545ce-d85f-47c8-b18b-08e7e2964f13",
+                                                            "_collapsed": false
                                                         }
                                                     ]
                                                 },
                                                 "visible": true
                                             },
                                             "icon": "icon icon-codeblock",
-                                            "show": false,
+                                            "show": true,
                                             "visible": true
                                         },
                                         {
@@ -614,6 +630,49 @@
                                             "icon": "icon icon-edit-template",
                                             "show": false,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG RECORD",
+                                            "active": 0,
+                                            "widget": {
+                                                "type": "rows",
+                                                "config": {
+                                                    "wid": "856f5723-995a-4c4f-8256-1cec589a7f28",
+                                                    "rows": [
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableForm",
+                                                                            "config": {
+                                                                                "wid": "e27f5211-8dfb-4342-991a-9122c7ad22e8"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "wid": "3670e399-aa84-4210-ae1a-b83741c836d1"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "icon": "fa fa-bug",
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }

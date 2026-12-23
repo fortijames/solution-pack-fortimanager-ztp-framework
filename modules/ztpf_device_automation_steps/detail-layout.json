@@ -81,6 +81,12 @@
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
                                                                                                         "readOnly": true
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
                                                                                                     }
                                                                                                 ],
                                                                                                 "style": "col-lg-6"
@@ -520,7 +526,7 @@
                                                 "visible": true
                                             },
                                             "icon": "fa fa-upload",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
@@ -595,84 +601,259 @@
                                                                                     "limit": 10
                                                                                 },
                                                                                 "editorType": "html",
-                                                                                "sectionText": "<p style=\"text-align: center;\"><strong>Step Running Output Source Data and Results<\/strong><\/p>"
+                                                                                "sectionText": "<p style=\"text-align: center;\"><strong>Step Running Output Results with Alternative Output Formats (Text, HTML &amp; JSON)<\/strong><\/p>"
                                                                             }
                                                                         },
                                                                         {
-                                                                            "type": "editableFormGroup",
+                                                                            "type": "tabs",
                                                                             "config": {
-                                                                                "wid": "b613f06a-4ab5-4607-b53f-3ad20c43102f",
-                                                                                "rows": [
+                                                                                "wid": "e7d55be6-6557-4574-a594-c58fd49f4565",
+                                                                                "tabs": [
                                                                                     {
-                                                                                        "columns": [
-                                                                                            {
-                                                                                                "fields": [
+                                                                                        "title": "Output Source Data",
+                                                                                        "active": 0,
+                                                                                        "widget": {
+                                                                                            "type": "rows",
+                                                                                            "config": {
+                                                                                                "wid": "bc4c7e3e-32d8-4a8f-8ab8-9eaf2a325e07",
+                                                                                                "rows": [
                                                                                                     {
-                                                                                                        "name": "outputSourceData",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true,
-                                                                                                        "renderWidgetHeight": 800
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "outputMarkdown",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "columns": [
+                                                                                                            {
+                                                                                                                "widgets": [
+                                                                                                                    {
+                                                                                                                        "type": "editableFormGroup",
+                                                                                                                        "config": {
+                                                                                                                            "wid": "0d2ee295-0f02-4e2c-bcdd-9b8caf9df055",
+                                                                                                                            "rows": [
+                                                                                                                                {
+                                                                                                                                    "columns": [
+                                                                                                                                        {
+                                                                                                                                            "fields": [
+                                                                                                                                                {
+                                                                                                                                                    "name": "outputSourceData",
+                                                                                                                                                    "highlightMode": true,
+                                                                                                                                                    "linky": true,
+                                                                                                                                                    "readOnly": true,
+                                                                                                                                                    "renderWidgetHeight": 800
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                            "style": "col-lg-12"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "style": "col-lg-12"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "wid": "d98a7e41-65f2-459e-b8a8-5ff149fbf47b",
+                                                                                                        "_collapsed": false
                                                                                                     }
-                                                                                                ],
-                                                                                                "style": "col-lg-12"
-                                                                                            }
-                                                                                        ]
-                                                                                    }
-                                                                                ]
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "sectionHeader",
-                                                                            "config": {
-                                                                                "wid": "92c7f3d3-d48b-46e8-ab9d-315728f2b754",
-                                                                                "query": {
-                                                                                    "filters": [],
-                                                                                    "sort": [],
-                                                                                    "limit": 10
-                                                                                },
-                                                                                "editorType": "html",
-                                                                                "sectionText": "<p style=\"text-align: center;\"><strong>Alternative Output Formats (Text, HTML &amp; JSON)<\/strong><\/p>"
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "editableFormGroup",
-                                                                            "config": {
-                                                                                "wid": "fc5f7bc9-91ed-4c1f-869a-725da41654f7",
-                                                                                "rows": [
+                                                                                                ]
+                                                                                            },
+                                                                                            "visible": true
+                                                                                        },
+                                                                                        "icon": "icon icon-json-new",
+                                                                                        "show": true,
+                                                                                        "visible": true
+                                                                                    },
                                                                                     {
-                                                                                        "columns": [
-                                                                                            {
-                                                                                                "fields": [
+                                                                                        "title": "Output Text",
+                                                                                        "active": 0,
+                                                                                        "widget": {
+                                                                                            "type": "rows",
+                                                                                            "config": {
+                                                                                                "wid": "61c8faf2-478b-4334-b55b-416640a66a9f",
+                                                                                                "rows": [
                                                                                                     {
-                                                                                                        "name": "outputText",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "outputHTML",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "outputJSON",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true,
-                                                                                                        "renderWidgetHeight": 800
+                                                                                                        "columns": [
+                                                                                                            {
+                                                                                                                "widgets": [
+                                                                                                                    {
+                                                                                                                        "type": "editableFormGroup",
+                                                                                                                        "config": {
+                                                                                                                            "wid": "fc5f7bc9-91ed-4c1f-869a-725da41654f7",
+                                                                                                                            "rows": [
+                                                                                                                                {
+                                                                                                                                    "columns": [
+                                                                                                                                        {
+                                                                                                                                            "fields": [
+                                                                                                                                                {
+                                                                                                                                                    "name": "outputText",
+                                                                                                                                                    "highlightMode": true,
+                                                                                                                                                    "linky": true,
+                                                                                                                                                    "readOnly": true
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                            "style": "col-lg-12"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "wid": "5f7158a0-12f8-4b21-9988-d55014695828"
                                                                                                     }
-                                                                                                ],
-                                                                                                "style": "col-lg-12"
-                                                                                            }
-                                                                                        ]
+                                                                                                ]
+                                                                                            },
+                                                                                            "visible": true
+                                                                                        },
+                                                                                        "icon": "icon icon-rich-text",
+                                                                                        "show": false,
+                                                                                        "visible": true
+                                                                                    },
+                                                                                    {
+                                                                                        "title": "Output Markdown",
+                                                                                        "active": 0,
+                                                                                        "widget": {
+                                                                                            "type": "rows",
+                                                                                            "config": {
+                                                                                                "wid": "f6b8655a-d680-44a0-b07b-17c3bd0e48ac",
+                                                                                                "rows": [
+                                                                                                    {
+                                                                                                        "columns": [
+                                                                                                            {
+                                                                                                                "widgets": [
+                                                                                                                    {
+                                                                                                                        "type": "editableFormGroup",
+                                                                                                                        "config": {
+                                                                                                                            "wid": "eb57ca27-d7a7-4f99-a561-046afa7958b5",
+                                                                                                                            "rows": [
+                                                                                                                                {
+                                                                                                                                    "columns": [
+                                                                                                                                        {
+                                                                                                                                            "fields": [
+                                                                                                                                                {
+                                                                                                                                                    "name": "outputMarkdown",
+                                                                                                                                                    "highlightMode": true,
+                                                                                                                                                    "linky": true,
+                                                                                                                                                    "readOnly": true
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                            "style": "col-lg-12"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "style": "col-lg-12"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "wid": "845e8910-48a0-4403-ad44-6ea7599a7491",
+                                                                                                        "_collapsed": false
+                                                                                                    }
+                                                                                                ]
+                                                                                            },
+                                                                                            "visible": true
+                                                                                        },
+                                                                                        "icon": "fa fa-bookmark",
+                                                                                        "show": false,
+                                                                                        "visible": true
+                                                                                    },
+                                                                                    {
+                                                                                        "title": "Output HTML",
+                                                                                        "active": 0,
+                                                                                        "widget": {
+                                                                                            "type": "rows",
+                                                                                            "config": {
+                                                                                                "wid": "bd409d12-3535-40e6-b469-2db2e7d3e355",
+                                                                                                "rows": [
+                                                                                                    {
+                                                                                                        "columns": [
+                                                                                                            {
+                                                                                                                "widgets": [
+                                                                                                                    {
+                                                                                                                        "type": "editableFormGroup",
+                                                                                                                        "config": {
+                                                                                                                            "wid": "2a94e557-58e6-438e-9cb3-0ffed3c10045",
+                                                                                                                            "rows": [
+                                                                                                                                {
+                                                                                                                                    "columns": [
+                                                                                                                                        {
+                                                                                                                                            "fields": [
+                                                                                                                                                {
+                                                                                                                                                    "name": "outputHTML",
+                                                                                                                                                    "highlightMode": true,
+                                                                                                                                                    "linky": true,
+                                                                                                                                                    "readOnly": true
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                            "style": "col-lg-12"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "wid": "ffdb0b0c-06a3-42eb-ac1b-71e051feb76f"
+                                                                                                    }
+                                                                                                ]
+                                                                                            },
+                                                                                            "visible": true
+                                                                                        },
+                                                                                        "icon": "fa fa-file-powerpoint-o",
+                                                                                        "show": false,
+                                                                                        "visible": true
+                                                                                    },
+                                                                                    {
+                                                                                        "title": "Output JSON",
+                                                                                        "active": 0,
+                                                                                        "widget": {
+                                                                                            "type": "rows",
+                                                                                            "config": {
+                                                                                                "wid": "0c7105ae-3afd-4a0e-b7c9-97e3b43cf583",
+                                                                                                "rows": [
+                                                                                                    {
+                                                                                                        "columns": [
+                                                                                                            {
+                                                                                                                "widgets": [
+                                                                                                                    {
+                                                                                                                        "type": "editableFormGroup",
+                                                                                                                        "config": {
+                                                                                                                            "wid": "0e1c3235-1e87-4c76-84ef-a60ac7206ea3",
+                                                                                                                            "rows": [
+                                                                                                                                {
+                                                                                                                                    "columns": [
+                                                                                                                                        {
+                                                                                                                                            "fields": [
+                                                                                                                                                {
+                                                                                                                                                    "name": "outputJSON",
+                                                                                                                                                    "highlightMode": true,
+                                                                                                                                                    "linky": true,
+                                                                                                                                                    "readOnly": true,
+                                                                                                                                                    "renderWidgetHeight": 800
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                            "style": "col-lg-12"
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "wid": "4b6e9baa-c864-4b80-a7f8-11ad983fe3c7"
+                                                                                                    }
+                                                                                                ]
+                                                                                            },
+                                                                                            "visible": true
+                                                                                        },
+                                                                                        "icon": "icon icon-json-new",
+                                                                                        "show": false,
+                                                                                        "visible": true
                                                                                     }
                                                                                 ]
                                                                             }
@@ -691,8 +872,54 @@
                                                 "visible": true
                                             },
                                             "icon": "fa fa-clipboard",
-                                            "show": false,
+                                            "show": true,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG RECORD",
+                                            "active": 0,
+                                            "widget": {
+                                                "type": "rows",
+                                                "config": {
+                                                    "wid": "7e31546c-2863-42c4-9455-f516f2ea1d9f",
+                                                    "rows": [
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableForm",
+                                                                            "config": {
+                                                                                "wid": "b66d503d-5119-4bb3-b8cc-e1a3bab8500c"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "wid": "fa0067dd-d1d3-4cca-be16-676d0c13200e"
+                                                        }
+                                                    ]
+                                                },
+                                                "visible": true
+                                            },
+                                            "icon": "fa fa-bug",
+                                            "show": false,
+                                            "visible": false,
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }

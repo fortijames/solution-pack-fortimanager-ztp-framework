@@ -4,6 +4,8 @@
 # Contents
 
 The solution pack ships the contents listed below. The framework building blocks — the modules — are documented in detail in the [Modules](./modules.md) reference, reached from [Usage](./usage.md).
+For the ways to start a profile on devices — buttons, rules, run groups, scheduling, and the API — see [Ways to Kick Off a Profile](./kick-off-profiles.md).
+For the per-device access methods used by Universal SSH automation, see [Direct Access Config](./modules/direct_access.md).
 
 ## Modules
 
@@ -33,6 +35,7 @@ Each module also has its own page below. The [Modules](./modules.md) reference i
 | `10 - SP - ZTPF - Functions` | The framework engine: reusable microservice playbooks that perform the actual work. |
 | `10 - SP - ZTPF - FMG Microservices` | Focused FortiManager API wrappers used by the rest of the framework. |
 | `10 - SP - ZTPF - Custom` | Space for your own playbooks; ships with examples such as `Generate Random Host IPs`. |
+| `10 - SP - ZTPF - Endpoints` | Custom API Endpoint playbooks that expose framework operations over HTTP for external systems. See [ZTPF API Endpoints](./api-endpoints.md). |
 
 >**Warning:** We recommend that you clone these playbooks before customizing to avoid loss of information while upgrading the solution pack.
 

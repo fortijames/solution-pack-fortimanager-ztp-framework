@@ -1,0 +1,335 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "> update ssh connector config",
+    "aliasName": null,
+    "tag": "",
+    "description": "Ensures the per-device ssh connector config exists\/updated from resolved access values.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [
+        "device",
+        "host",
+        "port",
+        "username",
+        "password",
+        "private_key"
+    ],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/517fb52d-36f5-4bac-a344-7d4599d7dec6",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/6e04762a-aa51-4ba7-8c00-0ad534279496",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "build config payload",
+            "description": null,
+            "arguments": {
+                "config_name": "ztpf_ssh_{{ vars.input.params.device }}",
+                "config_names": "{{ vars.steps.get_connector_detail.data.configuration | json_query('[].name') }}",
+                "connector_id": "{{ vars.steps.get_connector_detail.data.id }}",
+                "config_payload": "{\n\"connector\": \"{{vars.connector_id}}\",\n\"name\": \"{{vars.config_name}}\",\n\"default\": false,\n\"config\": {\n  \"host\": \"{{ vars.input.params.host }}\",\n  \"port\": \"{{ vars.input.params.port }}\",\n  \"timeout\": 60,\n  \"username\": \"{{ vars.input.params.username }}\",\n  \"password\": \"{{ vars.input.params.password }}\",\n  \"private_key\": \"{{ vars.input.params.private_key }}\"\n  }\n}",
+                "existing_config_id": "{{ vars.steps.get_connector_detail.data.configuration | json_query(\"[?name=='\" ~ vars.config_name ~ \"']|[0].id\") }}"
+            },
+            "status": null,
+            "top": "220",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "d82501d8-0588-428f-ad2c-444c7156940c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "config exists",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "Update",
+                        "step_iri": "\/api\/3\/workflow_steps\/fb8c9768-9153-407b-9467-607d7d4057d6",
+                        "condition": "{{ vars.config_name in vars.config_names }}",
+                        "step_name": "update config"
+                    },
+                    {
+                        "option": "Create",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/6ba384d1-d883-425b-864c-a8226e8cd03a",
+                        "step_name": "create config"
+                    }
+                ]
+            },
+            "status": null,
+            "top": "320",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "359d7b1f-e3d9-46f1-8499-4ae6673d184f"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "create config",
+            "description": null,
+            "arguments": {
+                "name": "Utilities",
+                "config": "",
+                "params": {
+                    "iri": "\/api\/integration\/configuration\/",
+                    "body": "{{vars.config_payload}}",
+                    "method": "POST"
+                },
+                "version": "3.7.2",
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "pickFromTenant": false,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "420",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
+            "group": null,
+            "uuid": "6ba384d1-d883-425b-864c-a8226e8cd03a"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "get connector detail",
+            "description": null,
+            "arguments": {
+                "name": "Utilities",
+                "config": "",
+                "params": {
+                    "iri": "\/api\/integration\/connectors\/ssh\/1.0.0\/?format=json",
+                    "body": "{}",
+                    "method": "POST"
+                },
+                "version": "3.7.2",
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "pickFromTenant": false,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "120",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
+            "group": null,
+            "uuid": "e2e1c2a2-b155-466d-bcd5-de5095cb4967"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "mark created",
+            "description": null,
+            "arguments": {
+                "action": "created",
+                "config_id": "{{ vars.steps.create_config.data.id }}"
+            },
+            "status": null,
+            "top": "520",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "54297f73-cacc-4bac-945d-47eea1ffd132"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "mark updated",
+            "description": null,
+            "arguments": {
+                "action": "updated",
+                "config_id": "{{ vars.existing_config_id }}"
+            },
+            "status": null,
+            "top": "520",
+            "left": "360",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "a1cd2c4e-5ecd-40f4-ba5e-1fae2300c75c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{%- set ret = {'config_name': vars.config_name, 'config_id': vars.config_id, 'action': vars.action, 'connector_id': vars.connector_id} -%}{{ret}}",
+                "params": "{{vars.input.params}}",
+                "status": "{#- Standard return status: global default on success, error yaml on failure -#}\n{%- if vars.config_id -%}\n{{globalVars.ztpf_return_status_default}}\n{%- else -%}\nerror: ssh connector config was not created or updated\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "620",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "0a5369a7-bdb9-4168-94ea-129902a5da92"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                },
+                "requires_record": false
+            },
+            "status": null,
+            "top": "20",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "6e04762a-aa51-4ba7-8c00-0ad534279496"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update config",
+            "description": null,
+            "arguments": {
+                "name": "Utilities",
+                "config": "",
+                "params": {
+                    "iri": "\/api\/integration\/configuration\/{{vars.existing_config_id}}\/",
+                    "body": "{{vars.config_payload}}",
+                    "method": "PUT"
+                },
+                "version": "3.7.2",
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "pickFromTenant": false,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "420",
+            "left": "360",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
+            "group": null,
+            "uuid": "fb8c9768-9153-407b-9467-607d7d4057d6"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "build config payload -> config exists",
+            "targetStep": "\/api\/3\/workflow_steps\/359d7b1f-e3d9-46f1-8499-4ae6673d184f",
+            "sourceStep": "\/api\/3\/workflow_steps\/d82501d8-0588-428f-ad2c-444c7156940c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "feeb658a-aadf-5aab-81f2-e934e35035ff"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "config exists -> create config",
+            "targetStep": "\/api\/3\/workflow_steps\/6ba384d1-d883-425b-864c-a8226e8cd03a",
+            "sourceStep": "\/api\/3\/workflow_steps\/359d7b1f-e3d9-46f1-8499-4ae6673d184f",
+            "label": "Create",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "284e4287-37c1-528c-a7d9-edb715136bfa"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "config exists -> update config",
+            "targetStep": "\/api\/3\/workflow_steps\/fb8c9768-9153-407b-9467-607d7d4057d6",
+            "sourceStep": "\/api\/3\/workflow_steps\/359d7b1f-e3d9-46f1-8499-4ae6673d184f",
+            "label": "Update",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "110911a0-3438-539c-a70f-79e9a8a183ce"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "create config -> mark created",
+            "targetStep": "\/api\/3\/workflow_steps\/54297f73-cacc-4bac-945d-47eea1ffd132",
+            "sourceStep": "\/api\/3\/workflow_steps\/6ba384d1-d883-425b-864c-a8226e8cd03a",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "3d0ef049-ca52-5956-9247-ccd30884fdee"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "get connector detail -> build config payload",
+            "targetStep": "\/api\/3\/workflow_steps\/d82501d8-0588-428f-ad2c-444c7156940c",
+            "sourceStep": "\/api\/3\/workflow_steps\/e2e1c2a2-b155-466d-bcd5-de5095cb4967",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "a4ac0d56-aafb-55df-8a15-64eb409b4746"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "mark created -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/0a5369a7-bdb9-4168-94ea-129902a5da92",
+            "sourceStep": "\/api\/3\/workflow_steps\/54297f73-cacc-4bac-945d-47eea1ffd132",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f61780c9-d713-5828-ab94-57e3fc940068"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "mark updated -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/0a5369a7-bdb9-4168-94ea-129902a5da92",
+            "sourceStep": "\/api\/3\/workflow_steps\/a1cd2c4e-5ecd-40f4-ba5e-1fae2300c75c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "31c00e7e-e6bf-5700-8e37-c4e404e33cb5"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> get connector detail",
+            "targetStep": "\/api\/3\/workflow_steps\/e2e1c2a2-b155-466d-bcd5-de5095cb4967",
+            "sourceStep": "\/api\/3\/workflow_steps\/6e04762a-aa51-4ba7-8c00-0ad534279496",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "56fb3b57-fc72-55ea-9c9f-71c19b1f8b59"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update config -> mark updated",
+            "targetStep": "\/api\/3\/workflow_steps\/a1cd2c4e-5ecd-40f4-ba5e-1fae2300c75c",
+            "sourceStep": "\/api\/3\/workflow_steps\/fb8c9768-9153-407b-9467-607d7d4057d6",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "baeb0ec9-79ab-5e41-9e20-926d9ac07e5b"
+        }
+    ],
+    "groups": [
+        {
+            "@type": "WorkflowGroup",
+            "name": "Details",
+            "description": "Ensures the per-device ssh connector configuration exists and matches the resolved access values, for the SSH worker playbooks.\n\nIN (child_args): device = the device record name (config becomes ztpf_ssh_<device>) | host, port, username, password, private_key = the resolved access values.\n\nFLOW: Start - get connector detail - build config payload - config exists (update\/create) - return.\n\nThe payload mirrors the ssh connector's config schema (host, port, timeout 60, username, password, private_key). Existing configs (name match) are updated in place; otherwise the config is created.\n\nRETURN (standard trio): output = {config_name, config_id, action: created|updated, connector_id}; params = input echo; status = globalVars.ztpf_return_status_default on success, 'error: ...' yaml on failure.\n\nCALLERS: read vars.steps.<call step>.output.* (config_name, config_id, action).",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "20",
+            "left": "320",
+            "height": "300",
+            "width": "560",
+            "uuid": "37c4e505-f089-4b7c-b369-f9c8eaae6377",
+            "recordTags": []
+        }
+    ],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "2bb36239-5f91-492f-9be3-ed169ca9fba5",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "connector_management"
+    ]
+}

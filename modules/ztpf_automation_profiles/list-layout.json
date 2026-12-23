@@ -78,6 +78,50 @@
                                                         {
                                                             "type": "chart",
                                                             "config": {
+                                                                "wid": "4a575f54-ce8d-4c6d-aea3-fc54664fc1cf",
+                                                                "widgetAlwaysDisplay": true,
+                                                                "showTabularData": false,
+                                                                "query": {
+                                                                    "sort": [],
+                                                                    "limit": 2147483647,
+                                                                    "logic": "AND",
+                                                                    "filters": [],
+                                                                    "aggregates": [
+                                                                        {
+                                                                            "operator": "countdistinct",
+                                                                            "field": "*",
+                                                                            "alias": "total"
+                                                                        },
+                                                                        {
+                                                                            "operator": "groupby",
+                                                                            "alias": "uuid",
+                                                                            "field": "ztpfAutomationProfiles.uuid"
+                                                                        },
+                                                                        {
+                                                                            "operator": "groupby",
+                                                                            "alias": "name",
+                                                                            "field": "ztpfAutomationProfiles.name"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "mapping": {
+                                                                    "fieldName": "ztpfAutomationProfiles",
+                                                                    "displayValues": [
+                                                                        "name"
+                                                                    ]
+                                                                },
+                                                                "assignedToSetting": "onlyMe",
+                                                                "aggregate": true,
+                                                                "viewType": "chart",
+                                                                "title": "Step Count by Profile",
+                                                                "widgetAlwaysExpanded": true,
+                                                                "resource": "ztpf_automation_profile_steps",
+                                                                "chart": "pie"
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "chart",
+                                                            "config": {
                                                                 "wid": "c8cec408-2734-4d3f-a562-a4d5c37104ab",
                                                                 "widgetAlwaysDisplay": true,
                                                                 "showTabularData": false,
@@ -121,61 +165,13 @@
                                                             }
                                                         }
                                                     ],
-                                                    "style": "col-lg-6"
-                                                },
-                                                {
-                                                    "widgets": [
-                                                        {
-                                                            "type": "chart",
-                                                            "config": {
-                                                                "wid": "4a575f54-ce8d-4c6d-aea3-fc54664fc1cf",
-                                                                "widgetAlwaysDisplay": true,
-                                                                "showTabularData": false,
-                                                                "query": {
-                                                                    "sort": [],
-                                                                    "limit": 2147483647,
-                                                                    "logic": "AND",
-                                                                    "filters": [],
-                                                                    "aggregates": [
-                                                                        {
-                                                                            "operator": "countdistinct",
-                                                                            "field": "*",
-                                                                            "alias": "total"
-                                                                        },
-                                                                        {
-                                                                            "operator": "groupby",
-                                                                            "alias": "uuid",
-                                                                            "field": "ztpfAutomationProfiles.uuid"
-                                                                        },
-                                                                        {
-                                                                            "operator": "groupby",
-                                                                            "alias": "name",
-                                                                            "field": "ztpfAutomationProfiles.name"
-                                                                        }
-                                                                    ]
-                                                                },
-                                                                "mapping": {
-                                                                    "fieldName": "ztpfAutomationProfiles",
-                                                                    "displayValues": [
-                                                                        "name"
-                                                                    ]
-                                                                },
-                                                                "assignedToSetting": "onlyMe",
-                                                                "aggregate": true,
-                                                                "viewType": "chart",
-                                                                "title": "Step Count by Profile",
-                                                                "widgetAlwaysExpanded": true,
-                                                                "resource": "ztpf_automation_profile_steps",
-                                                                "chart": "pie"
-                                                            }
-                                                        }
-                                                    ],
-                                                    "style": "col-lg-6"
+                                                    "style": "col-lg-12"
                                                 }
                                             ],
                                             "wid": "b57a9907-739b-4b4c-b0f7-4eac147a8627",
                                             "collapsible": false,
-                                            "collapsibleIndex": 0
+                                            "collapsibleIndex": 0,
+                                            "_collapsed": false
                                         },
                                         {
                                             "columns": [
@@ -221,10 +217,12 @@
                                                                 }
                                                             }
                                                         }
-                                                    ]
+                                                    ],
+                                                    "style": "col-lg-12"
                                                 }
                                             ],
-                                            "wid": "2c49a514-b04e-4cb8-b8bc-0c1d80323ecf"
+                                            "wid": "2c49a514-b04e-4cb8-b8bc-0c1d80323ecf",
+                                            "_collapsed": false
                                         }
                                     ]
                                 }
@@ -234,7 +232,7 @@
                     }
                 ],
                 "wid": "29890a4e-9da5-4502-97fc-e105b746a851",
-                "_collapsed": false,
+                "_collapsed": true,
                 "collapsible": true,
                 "collapsibleIndex": 0
             }

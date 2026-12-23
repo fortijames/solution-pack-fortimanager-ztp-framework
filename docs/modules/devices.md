@@ -51,6 +51,8 @@ While automation is running, `ztpfRunning` marks the device as active and `ztpfA
 | **Metadata** | | | |
 | Metadata | Object | No | Aggregated per-device values used in Jinja and synchronized to FortiManager variables. Maintained by Device Metadata records and playbooks — not edited directly. |
 | Metadata Records | Related Records (`ztpf_metadata_devices`) | — | The individual key/value records behind the Metadata field. |
+| **Direct Access** | | | |
+| DirectAccessConfig | Text (encrypted) | No | YAML Direct Access Config for this device: the access methods (users, keys, protocols) that Universal SSH actions select from at run time. See [Direct Access Config](./direct_access.md). |
 | **Runtime** | | | |
 | ztpfRunning | Checkbox | No | True while ZTPF is actively running steps in the queue for this device. |
 | ztpfArtifacts | Object | No | ZTPF data while running on this device, including the expected step count (`TotalSteps`) used by the review trigger. |
@@ -70,9 +72,14 @@ Devices expose different actions depending on the dashboard or view, such as the
  * `Add Action` — adds a single action as a device step.
  * `Create Run Group and Queue Steps` — queues the device's pending steps into a new [Run Group](./run_groups.md) and starts execution.
  * `Synch DVMDB Data` — refreshes the device's Source Data and related fields from the Manager.
+ * `Update Device SSH Credentials` — loads the device's [Direct Access Config](./direct_access.md) into a wizard, validates it, and saves a canonicalized copy.
  * `Reset Device ZTPF and Review` — for a device that has stalled: sets it to `Reseting`, clears `ztpfRunning` and `ztpfArtifacts`, and re-reviews its steps.
 
 ![](../res/modules/devices-summary-actions.png)
+
+## Direct Access Config
+
+A device can carry one encrypted YAML document — the Direct Access Config — describing how automation reaches the device directly (over SSH) instead of through the Manager: several access methods per device, each with its own user, secret, and optional host override, selected per action at run time. The full schema, worked examples, and the selection order are documented in [Direct Access Config](./direct_access.md).
 
 ## Modules
 

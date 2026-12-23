@@ -42,7 +42,7 @@ Manager records define the FortiManagers used in your solution. Creating a Manag
 
 ### [Devices](./modules/devices.md)
 
-Device records are synchronized from the FortiManager Device DB and are the target of all ZTPF automation. Devices retain their last known state even if they are removed from the [Manager](./modules/managers.md), so reporting and automation history remain available.
+Device records are synchronized from the FortiManager Device DB and are the target of all ZTPF automation. Devices retain their last known state even if they are removed from the [Manager](./modules/managers.md), so reporting and automation history remain available. A device can also carry an encrypted [Direct Access Config](./modules/direct_access.md) — the access methods (users, keys, protocols) that Universal SSH automation selects from at run time.
 
 ### [Device Metadata](./modules/device_metadata.md)
 

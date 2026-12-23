@@ -1,0 +1,141 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "> resolve direct access config to device",
+    "aliasName": null,
+    "tag": "",
+    "description": "Resolves a device's Direct Access Config YAML against the action's Access Method. IN: access_config (the device directAccessConfig YAML), access_method (exact method key, optional), management_ip (device Management IP fallback). OUT: resolution {ok, error, method, protocol, host, port, username, password, private_key}. Selection: exact accessMethod key, else defaults.method from the config, else the sole method when exactly one is defined; host = method host else Management IP; port = method port else 22 (ssh). Strict: any problem returns ok=false with a named error.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [
+        "access_config",
+        "access_method",
+        "management_ip"
+    ],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/517fb52d-36f5-4bac-a344-7d4599d7dec6",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/33574818-f3bb-5c0a-9cc5-9e13f349b5d6",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "resolve",
+            "description": null,
+            "arguments": {
+                "resolution": "{%- set cfg = vars.input.params.access_config | default('', true) -%}\n{%- set am = vars.input.params.access_method | default('', true) -%}\n{%- set mip = vars.input.params.management_ip | default('', true) -%}\n{%- set ns = namespace(methods={}, defaults={}, sect=0, cur='', ok=false, err='', sel='', host='', port='22', user='', passwd='', key='', proto='') -%}\n{%- for ln in cfg.split('\\n') -%}\n{%- set line = ln.rstrip() -%}\n{%- if line != '' and not line.lstrip().startswith('#') -%}\n{%- if line.startswith('methods:') -%}\n{%- set ns.sect = 1 -%}\n{%- elif line.startswith('defaults:') -%}\n{%- set ns.sect = 2 -%}\n{%- elif ns.sect > 0 and not line.startswith(' ') -%}\n{%- set ns.sect = 0 -%}\n{%- elif ns.sect == 1 and line.startswith('  ') and not line.startswith('    ') -%}\n{%- set ns.cur = line[2:].replace(':', '').strip() -%}\n{%- do ns.methods.update({ns.cur: {}}) -%}\n{%- elif ns.sect == 1 and line.startswith('    ') -%}\n{%- set idx = line.find(':') -%}\n{%- if idx > 0 -%}\n{%- set k = line[:idx].strip() -%}\n{%- set v = line[idx+1:].strip() -%}\n{%- if v|length > 1 and v[0] == v[-1] and (v[0] == '\"' or v[0] == \"'\") -%}{%- set v = v[1:-1] -%}{%- endif -%}\n{%- set v = v | replace('\\\\n', '\n') -%}\n{%- if ns.cur -%}{%- do ns.methods[ns.cur].update({k: v}) -%}{%- endif -%}\n{%- endif -%}\n{%- elif ns.sect == 2 and line.startswith('  ') -%}\n{%- set idx = line.find(':') -%}\n{%- if idx > 0 -%}{%- set dv = line[idx+1:].strip() -%}{%- if dv|length > 1 and dv[0] == dv[-1] and (dv[0] == '\"' or dv[0] == \"'\") -%}{%- set dv = dv[1:-1] -%}{%- endif -%}{%- do ns.defaults.update({line[:idx].strip(): dv}) -%}{%- endif -%}\n{%- endif -%}\n{%- endif -%}\n{%- endfor -%}\n{%- set mkeys = ns.methods.keys() | list -%}\n{%- if ns.methods | length == 0 -%}\n{%- set ns.err = 'Device has no methods in its Direct Access Config' -%}\n{%- else -%}\n{%- if am == '' -%}{%- set am = ns.defaults.get('method') or '' -%}{%- endif -%}\n{%- if am == '' -%}\n{%- if ns.methods | length == 1 -%}\n{%- set ns.sel = mkeys[0] -%}\n{%- else -%}\n{%- set ns.err = 'Action has no Access Method, the config has no defaults.method, and ' ~ (ns.methods | length) ~ ' methods are defined (' ~ (mkeys | join(', ')) ~ ') - set Access Method on the action or defaults.method on the device' -%}\n{%- endif -%}\n{%- elif am in ns.methods -%}\n{%- set ns.sel = am -%}\n{%- else -%}\n{%- set ns.err = 'Access Method \"' ~ am ~ '\" not found in device Direct Access Config (methods: ' ~ (mkeys | join(', ')) ~ ')' -%}\n{%- endif -%}\n{%- endif -%}\n{%- if ns.err == '' and ns.sel != '' -%}\n{%- set m = ns.methods[ns.sel] -%}\n{%- set ns.proto = ((m.get('protocol') or ns.defaults.get('protocol') or '') | lower) -%}\n{%- if ns.proto != 'ssh' -%}\n{%- set ns.err = 'Resolved method \"' ~ ns.sel ~ '\" is protocol \"' ~ ns.proto ~ '\" - this action requires ssh' -%}\n{%- else -%}\n{%- set ns.user = m.get('username') or ns.defaults.get('username') or '' -%}\n{%- set ns.passwd = m.get('password') or ns.defaults.get('password') or '' -%}\n{%- set ns.key = m.get('private_key') or ns.defaults.get('private_key') or '' -%}\n{%- if ns.user == '' -%}\n{%- set ns.err = 'Method \"' ~ ns.sel ~ '\" has no username' -%}\n{%- elif ns.passwd == '' and ns.key == '' -%}\n{%- set ns.err = 'Method \"' ~ ns.sel ~ '\" has neither password nor private_key' -%}\n{%- else -%}\n{%- set h = m.get('host') or ns.defaults.get('host') or '' -%}\n{%- set ns.host = h if h != '' else mip -%}\n{%- if ns.host == '' -%}\n{%- set ns.err = 'No host: method has no host override and device has no Management IP' -%}\n{%- else -%}\n{%- set p = m.get('port') or ns.defaults.get('port') or '' -%}\n{%- set ns.port = p if p != '' else '22' -%}\n{%- set ns.ok = true -%}\n{%- endif -%}\n{%- endif -%}\n{%- endif -%}\n{%- endif -%}\n{%- set out = {'ok': ns.ok, 'error': ns.err, 'method': ns.sel, 'protocol': ns.proto, 'host': ns.host, 'port': ns.port, 'username': ns.user, 'password': ns.passwd, 'private_key': ns.key} -%}\n{{ out | tojson }}"
+            },
+            "status": null,
+            "top": "120",
+            "left": "460",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "41a903a0-4a2a-58a8-97ab-65a8bc9da81f"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{#- Standard return: payload under the documented 'resolution' key -#}\n{%- set ret = {'resolution': vars.resolution} -%}\n{{ret}}",
+                "params": "{{vars.input.params}}",
+                "status": "{#- Standard return status: global default on success, error yaml on failure -#}\n{%- set res = vars.resolution if vars.resolution is mapping else {} -%}\n{%- if res.get('ok') == true -%}\n{{globalVars.ztpf_return_status_default}}\n{%- else -%}\nerror: {{ res.get('error') or 'access resolution failed' }}\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "180",
+            "left": "80",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "f72cc0c1-0da7-5f1e-a7f0-80cf06905f6e"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                },
+                "requires_record": false
+            },
+            "status": null,
+            "top": "60",
+            "left": "80",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "33574818-f3bb-5c0a-9cc5-9e13f349b5d6"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "resolve -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/f72cc0c1-0da7-5f1e-a7f0-80cf06905f6e",
+            "sourceStep": "\/api\/3\/workflow_steps\/41a903a0-4a2a-58a8-97ab-65a8bc9da81f",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "e9ba136e-a6d9-5630-9697-ded8b21dad15"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> resolve",
+            "targetStep": "\/api\/3\/workflow_steps\/41a903a0-4a2a-58a8-97ab-65a8bc9da81f",
+            "sourceStep": "\/api\/3\/workflow_steps\/33574818-f3bb-5c0a-9cc5-9e13f349b5d6",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "dfd663d9-4844-524c-a77a-a27366e6fa5d"
+        }
+    ],
+    "groups": [
+        {
+            "@type": "WorkflowGroup",
+            "name": "Details",
+            "description": "Resolves a device's Direct Access Config YAML against the action's Access Method for the SSH workers.\n\nIN (params): access_config = the device's directAccessConfig YAML | access_method = the action's Access Method (optional) | management_ip = the device Management IP (fallback host).",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "60",
+            "left": "720",
+            "height": "184",
+            "width": "495",
+            "uuid": "ca1de937-63a6-4f90-9b83-6462d8c220da",
+            "recordTags": []
+        },
+        {
+            "@type": "WorkflowGroup",
+            "name": "Flow",
+            "description": "Start - resolve - return.\nresolve parses the YAML (methods + defaults), then selects the method: exact accessMethod, else defaults.method, else the sole method when exactly one is defined - otherwise a named error.\nEvery attribute falls back per-attribute: the method's value, else the defaults value (host, port, protocol, username, password, private_key), then the built-in fallback (host: Management IP, port: 22). It validates the resolved protocol = ssh and requires username + password\/private_key. Strict: any problem returns ok=false with a named error.",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "260",
+            "left": "280",
+            "height": "197",
+            "width": "491",
+            "uuid": "3a774f85-a5b8-48e4-b47b-9cbff678e405",
+            "recordTags": []
+        }
+    ],
+    "priority": null,
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "fe9dd4d4-f564-5eb3-a114-cafa514425b5",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "function",
+        "ztpfDevice"
+    ]
+}

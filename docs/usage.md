@@ -64,6 +64,8 @@ Steps hold arguments which can have input options and configurations to be used 
 
 ### 7. Run the Automation and Monitor the Device Automation Steps
 
+A profile can be started in several ways — from the device, from the profile, automatically by a rule, on a schedule, or over the API. See [Ways to Kick Off a Profile](./kick-off-profiles.md).
+
 When an Automation Profile runs on a device, the framework creates a [Run Group](./modules/run_groups.md) containing the [Device Automation Steps](./modules/device_automation_steps.md) built from the profile steps.
 
 Device Automation Steps are the records responsible for actually running the automation. They contain the final payload script that is used in the automation as well as the output produced by running the automation. Monitor progress per device and per step from the Run Group.

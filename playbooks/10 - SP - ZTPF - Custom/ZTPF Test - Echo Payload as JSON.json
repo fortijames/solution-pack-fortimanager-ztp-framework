@@ -1,0 +1,100 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "ZTPF Test - Echo Payload as JSON",
+    "aliasName": null,
+    "tag": "",
+    "description": "FeatureTest helper: echoes the payload argument plus fixed test markers as a JSON string.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [
+        "payload"
+    ],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/c7d3121b-5311-4dc8-8fcd-7b3fa9502721",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/7f1c2a90-0001-4a7b-9cde-101010101001",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "build_output",
+            "description": null,
+            "arguments": {
+                "output": "{%- set p = vars.input.params.payload -%}\n{{ {\"echo\": p, \"source\": \"ZTPF Test - Echo Payload as JSON\", \"marker\": \"ztpf-featuretest\", \"nested\": {\"a\": 1, \"b\": [\"x\", \"y\"]}} | tojson }}"
+            },
+            "status": null,
+            "top": "250",
+            "left": "200",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "7f1c2a90-0002-4a7b-9cde-101010101002"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{{vars.output}}"
+            },
+            "status": null,
+            "top": "380",
+            "left": "200",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "7f1c2a90-0003-4a7b-9cde-101010101003"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                }
+            },
+            "status": null,
+            "top": "120",
+            "left": "200",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "7f1c2a90-0001-4a7b-9cde-101010101001"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "build_output -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/7f1c2a90-0003-4a7b-9cde-101010101003",
+            "sourceStep": "\/api\/3\/workflow_steps\/7f1c2a90-0002-4a7b-9cde-101010101002",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "716239cc-06d0-5b7c-b038-16a0220d9892"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> build_output",
+            "targetStep": "\/api\/3\/workflow_steps\/7f1c2a90-0002-4a7b-9cde-101010101002",
+            "sourceStep": "\/api\/3\/workflow_steps\/7f1c2a90-0001-4a7b-9cde-101010101001",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "55bbaa07-2d7a-5e54-8c36-3b2d124ba4b2"
+        }
+    ],
+    "groups": [],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "068f0d7f-703b-5d83-96b9-a0745876e3f9",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "FeatureTest"
+    ]
+}

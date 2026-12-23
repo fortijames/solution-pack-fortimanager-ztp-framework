@@ -81,6 +81,12 @@
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
                                                                                                         "readOnly": false
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
                                                                                                     }
                                                                                                 ],
                                                                                                 "style": "col-lg-6"
@@ -290,7 +296,18 @@
                                                                                 "editorType": "html",
                                                                                 "sectionText": "<p style=\"text-align: center;\"><span style=\"font-size: 14pt;\"><strong>Payload Settings<\/strong><\/span><\/p>\n<p style=\"text-align: center;\"><span style=\"font-size: 12pt;\">Create the script template to build the payload for running this action.&nbsp;<\/span><\/p>"
                                                                             }
-                                                                        },
+                                                                        }
+                                                                    ],
+                                                                    "style": "col-lg-12"
+                                                                }
+                                                            ],
+                                                            "wid": "6000f76a-b637-48c3-8034-c6a6efe856d5",
+                                                            "_collapsed": false
+                                                        },
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
                                                                         {
                                                                             "type": "editableFormGroup",
                                                                             "config": {
@@ -319,7 +336,75 @@
                                                                                     }
                                                                                 ]
                                                                             }
-                                                                        },
+                                                                        }
+                                                                    ],
+                                                                    "style": "col-lg-6"
+                                                                },
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableFormGroup",
+                                                                            "config": {
+                                                                                "wid": "fb384b0a-317a-4200-9b3f-cb73df04be79",
+                                                                                "rows": [
+                                                                                    {
+                                                                                        "columns": [
+                                                                                            {
+                                                                                                "fields": [
+                                                                                                    {
+                                                                                                        "name": "accessMethod",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    }
+                                                                                                ],
+                                                                                                "style": "col-lg-12"
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ],
+                                                                                "visibility": {
+                                                                                    "conditionalVisibility": true,
+                                                                                    "filter": {
+                                                                                        "sort": [],
+                                                                                        "limit": 30,
+                                                                                        "logic": "AND",
+                                                                                        "filters": [
+                                                                                            {
+                                                                                                "field": "type",
+                                                                                                "value": [
+                                                                                                    "80d61e9d-5b82-4019-9d8e-9c03345db65f",
+                                                                                                    "a530cda5-e8a3-46a0-a2da-adbe97249b1d",
+                                                                                                    "4653db6c-d78b-4396-8513-c41f45b57901"
+                                                                                                ],
+                                                                                                "display": "",
+                                                                                                "operator": "in",
+                                                                                                "type": "array",
+                                                                                                "OPERATOR_KEY": "$",
+                                                                                                "module": "type",
+                                                                                                "template": "multiselectpicklist",
+                                                                                                "previousOperator": "in",
+                                                                                                "previousTemplate": "multiselectpicklist",
+                                                                                                "useInOperator": true
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    ],
+                                                                    "style": "col-lg-6"
+                                                                }
+                                                            ],
+                                                            "wid": "0af0c475-8927-4f41-b0ab-0cc9876f9935",
+                                                            "_collapsed": false,
+                                                            "collapsible": false,
+                                                            "collapsibleIndex": 0
+                                                        },
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
                                                                         {
                                                                             "type": "playbookButtons-1.1.1",
                                                                             "config": {
@@ -339,7 +424,7 @@
                                                                         {
                                                                             "type": "editableFormGroup",
                                                                             "config": {
-                                                                                "wid": "fb384b0a-317a-4200-9b3f-cb73df04be79",
+                                                                                "wid": "50f464bd-2b38-429d-be58-113a176800b5",
                                                                                 "rows": [
                                                                                     {
                                                                                         "columns": [
@@ -381,7 +466,7 @@
                                                                     "style": "col-lg-12"
                                                                 }
                                                             ],
-                                                            "wid": "0af0c475-8927-4f41-b0ab-0cc9876f9935",
+                                                            "wid": "029207ea-6a35-45de-8f1a-a3f3a2f32877",
                                                             "_collapsed": false
                                                         },
                                                         {
@@ -944,7 +1029,7 @@
                                             "visible": true
                                         },
                                         {
-                                            "title": "DEBUG FIELDS",
+                                            "title": "DEBUG RECORD",
                                             "active": 0,
                                             "icon": "fa fa-bug",
                                             "conditionalVisibility": true,
@@ -954,16 +1039,16 @@
                                                 "logic": "AND",
                                                 "filters": [
                                                     {
-                                                        "field": "name",
-                                                        "operator": "like",
-                                                        "_operator": "like",
-                                                        "value": "%DEBUGME%",
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
                                                         "type": "primitive"
                                                     }
                                                 ]
                                             },
                                             "show": false,
-                                            "visible": false,
+                                            "visible": true,
                                             "widget": {
                                                 "type": "rows",
                                                 "config": {

@@ -3,7 +3,7 @@
     "triggerLimit": null,
     "name": "> render action output from step_id",
     "aliasName": null,
-    "tag": null,
+    "tag": "",
     "description": "Use the jinj_vars and source data from the step and render the action output template",
     "isActive": true,
     "debug": false,
@@ -48,8 +48,7 @@
                     ]
                 },
                 "module": "ztpf_device_automation_steps?$limit=1",
-                "checkboxFields": true,
-                "step_variables": []
+                "checkboxFields": true
             },
             "status": null,
             "top": "40",
@@ -70,7 +69,6 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputToMetadataRecordTemplate}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -94,7 +92,6 @@
                     "metadata_input": "{{vars.steps.jinja_to_create_metadata.output}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/76eb1274-08c5-4006-b834-31ea07289c2a"
@@ -214,7 +211,6 @@
                     "script_template": "{{vars.steps.find_step[0].ztpfAutomationActions.outputStatusTemplate}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -274,14 +270,11 @@
             "name": "Start",
             "description": null,
             "arguments": {
-                "__triggerLimit": true,
                 "step_variables": {
                     "input": {
                         "params": []
                     }
-                },
-                "triggerOnSource": true,
-                "triggerOnReplicate": false
+                }
             },
             "status": null,
             "top": "40",
@@ -301,7 +294,6 @@
                     "manual_test": ""
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/e8a9ca65-8ba2-4da5-993a-e98d1e22283c"
@@ -329,12 +321,10 @@
                 },
                 "operation": "Append",
                 "collection": "{{vars.step_fqid}}",
-                "__recommend": [],
                 "collectionType": "\/api\/3\/ztpf_device_automation_steps",
                 "fieldOperation": {
                     "recordTags": "Append"
-                },
-                "step_variables": []
+                }
             },
             "status": null,
             "top": "300",
@@ -347,33 +337,13 @@
     "routes": [
         {
             "@type": "WorkflowRoute",
-            "name": "Copy of render jinja MARKDOWN -> Copy of Copy of render jinja MARKDOWN",
-            "targetStep": "\/api\/3\/workflow_steps\/864b10f0-f8c5-4869-bc33-2bc3ec330957",
-            "sourceStep": "\/api\/3\/workflow_steps\/665f594e-58b9-4186-8628-f3740497159e",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "34fa1ce1-ba1d-4c60-9c92-ef222c2b45a0"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "Copy of render jinja MARKDOWN -> render jinja HTML",
-            "targetStep": "\/api\/3\/workflow_steps\/665f594e-58b9-4186-8628-f3740497159e",
-            "sourceStep": "\/api\/3\/workflow_steps\/6b1c3a9f-5fbd-4165-af03-34bda51ffda6",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "08be9df7-255c-4e82-9bc8-da8ee317cb18"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "find step -> update jinja_vars",
+            "name": "find step -> setup vars",
             "targetStep": "\/api\/3\/workflow_steps\/85d3a526-d57e-4c51-bd8a-22e4df19613d",
             "sourceStep": "\/api\/3\/workflow_steps\/80ea339e-cc09-4c50-9729-3de7a8a9dbfc",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "e87d53f3-7799-4914-b38a-9752bc8ecefb"
+            "uuid": "ae581ddd-e0ee-546c-9a48-5a048873b2bb"
         },
         {
             "@type": "WorkflowRoute",
@@ -383,7 +353,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "c9b13eb0-4696-4a23-8d84-e7952ca9fe0f"
+            "uuid": "4e3ad203-a5ef-59ec-a5e6-e83378c7875d"
         },
         {
             "@type": "WorkflowRoute",
@@ -393,7 +363,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "6c0d96cb-7973-4ef4-b39f-4a5db97417c7"
+            "uuid": "53506500-da11-575c-9718-5957d4d31511"
         },
         {
             "@type": "WorkflowRoute",
@@ -403,27 +373,37 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "791d7d26-5870-48d7-8491-c1730a0b94c5"
+            "uuid": "3cc3fadd-373f-5d7d-bcb5-d28cfc8a3c60"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "render jinja JSON -> Copy of render jinja JSON",
+            "name": "render jinja HTML -> render jinja JSON",
+            "targetStep": "\/api\/3\/workflow_steps\/864b10f0-f8c5-4869-bc33-2bc3ec330957",
+            "sourceStep": "\/api\/3\/workflow_steps\/665f594e-58b9-4186-8628-f3740497159e",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "732ee210-0371-5a5a-a212-f482d6c8e618"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "render jinja JSON -> render jinja STATUS",
             "targetStep": "\/api\/3\/workflow_steps\/79aac4c5-936b-4bb9-8b96-45339df411b5",
             "sourceStep": "\/api\/3\/workflow_steps\/864b10f0-f8c5-4869-bc33-2bc3ec330957",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "067c83a6-3a50-4bc9-a1fb-99223b1ed6f9"
+            "uuid": "7d24c06b-1759-5cdc-9703-0588891fc256"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "render jinja MARKDOWN -> Copy of render jinja MARKDOWN",
+            "name": "render jinja MARKDOWN -> render jinja TEXT",
             "targetStep": "\/api\/3\/workflow_steps\/6b1c3a9f-5fbd-4165-af03-34bda51ffda6",
             "sourceStep": "\/api\/3\/workflow_steps\/d1dfc551-1b67-4793-8cc1-301b4329b816",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "91958afb-8b6a-4e4d-9b3b-8919fce38896"
+            "uuid": "c4f1777e-01ef-5ba9-b965-5f06ce146829"
         },
         {
             "@type": "WorkflowRoute",
@@ -433,7 +413,27 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "b2da317d-7fe8-4af2-817a-682be6e79a77"
+            "uuid": "06f675f2-08ef-58a8-9baf-f3efeaed435e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "render jinja TEXT -> render jinja HTML",
+            "targetStep": "\/api\/3\/workflow_steps\/665f594e-58b9-4186-8628-f3740497159e",
+            "sourceStep": "\/api\/3\/workflow_steps\/6b1c3a9f-5fbd-4165-af03-34bda51ffda6",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "038bb2b2-d711-5f45-8063-b78a0627ed17"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "setup vars -> render jinja MARKDOWN",
+            "targetStep": "\/api\/3\/workflow_steps\/d1dfc551-1b67-4793-8cc1-301b4329b816",
+            "sourceStep": "\/api\/3\/workflow_steps\/85d3a526-d57e-4c51-bd8a-22e4df19613d",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "5cc96ef5-e3e4-5228-a85a-4e1431fd697b"
         },
         {
             "@type": "WorkflowRoute",
@@ -443,7 +443,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "58222f66-2a88-4981-8594-5605184e2870"
+            "uuid": "ed69d05d-514f-51f0-91b3-ff1591a1d38d"
         },
         {
             "@type": "WorkflowRoute",
@@ -453,17 +453,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "25b3eace-bf1e-4ff0-89f3-bfaef43cb4a1"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "update jinja_vars -> render jinja",
-            "targetStep": "\/api\/3\/workflow_steps\/d1dfc551-1b67-4793-8cc1-301b4329b816",
-            "sourceStep": "\/api\/3\/workflow_steps\/85d3a526-d57e-4c51-bd8a-22e4df19613d",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "ed726e92-48fb-4208-a003-f1dfc7b5f572"
+            "uuid": "d8e304c8-8151-5ab6-81a9-9e91c6b62ccc"
         }
     ],
     "groups": [
@@ -536,9 +526,9 @@
             "recordTags": []
         }
     ],
-    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
-    "isEditable": true,
+    "isEditable": false,
     "uuid": "28a1b591-dd4f-43f7-8f45-cbe21781f883",
     "owners": [],
     "isPrivate": false,

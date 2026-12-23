@@ -3,7 +3,7 @@
     "triggerLimit": null,
     "name": "Add Profile Steps to Device from Device Record",
     "aliasName": null,
-    "tag": null,
+    "tag": "",
     "description": "Add Profile Step Actions to a Device",
     "isActive": true,
     "debug": false,
@@ -600,63 +600,53 @@
     "routes": [
         {
             "@type": "WorkflowRoute",
-            "name": "Copy of select action -> timeout or cancel",
-            "targetStep": "\/api\/3\/workflow_steps\/53f84930-f827-4062-8610-6f1f98f3bd7d",
-            "sourceStep": "\/api\/3\/workflow_steps\/d525de41-62d8-4409-adf9-c4b051a1abd8",
-            "label": "Cancel",
-            "isExecuted": false,
-            "group": null,
-            "uuid": "e04952f4-2eef-4df2-ab50-69f05a483286"
-        },
-        {
-            "@type": "WorkflowRoute",
             "name": "create rungroup -> done",
             "targetStep": "\/api\/3\/workflow_steps\/e94e6c6b-ff83-42b3-83e9-8fbf0e65f20a",
             "sourceStep": "\/api\/3\/workflow_steps\/40c1fce2-9858-4c59-a6c2-ec95a52ef8ae",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "4d55f38d-05e4-477d-8fe3-2944b13942c8"
+            "uuid": "764d4507-5de4-5c56-a1a0-27e7d896eb5d"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "create steps from profile -> create steps needed",
-            "targetStep": "\/api\/3\/workflow_steps\/75b512b1-66c3-4b76-9fbf-67fad2d50ed9",
-            "sourceStep": "\/api\/3\/workflow_steps\/942a07a1-cace-4f38-8496-b15caa3ed0bc",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "6ad0854b-069e-4c1f-9e06-9d229ca34802"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "create steps needed -> done",
+            "name": "create rungroup needed -> done",
             "targetStep": "\/api\/3\/workflow_steps\/e94e6c6b-ff83-42b3-83e9-8fbf0e65f20a",
             "sourceStep": "\/api\/3\/workflow_steps\/75b512b1-66c3-4b76-9fbf-67fad2d50ed9",
             "label": "No",
             "isExecuted": false,
             "group": null,
-            "uuid": "30edd01a-81ec-46d0-8464-a2816f317c73"
+            "uuid": "d140d86d-18b2-50d8-8bf1-253d1f8eefef"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "create steps needed -> wait for device ready",
+            "name": "create rungroup needed -> wait for device ready",
             "targetStep": "\/api\/3\/workflow_steps\/6ae190a6-e4e4-4acf-a4ee-62f04dbab6ab",
             "sourceStep": "\/api\/3\/workflow_steps\/75b512b1-66c3-4b76-9fbf-67fad2d50ed9",
             "label": "Yes",
             "isExecuted": false,
             "group": null,
-            "uuid": "ab4892ec-72bf-4060-9f98-73e04ef1f749"
+            "uuid": "2248e7d2-6485-56df-a7bb-55cc88b7462e"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "Find Profiles -> profile_options",
+            "name": "create steps from profile -> create rungroup needed",
+            "targetStep": "\/api\/3\/workflow_steps\/75b512b1-66c3-4b76-9fbf-67fad2d50ed9",
+            "sourceStep": "\/api\/3\/workflow_steps\/942a07a1-cace-4f38-8496-b15caa3ed0bc",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "16ca2d67-845c-5910-8e8e-ff25a24ed067"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find profiles -> profile_options",
             "targetStep": "\/api\/3\/workflow_steps\/4f6e207e-fa41-482b-854b-6b0526bbe3d5",
             "sourceStep": "\/api\/3\/workflow_steps\/0364ab77-4752-447a-b67a-0cfcf2fe0765",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "0ea9e427-14cf-4782-bf3c-d7cd742157c0"
+            "uuid": "95dc3019-a1cc-59f7-a19c-c3628e80a7af"
         },
         {
             "@type": "WorkflowRoute",
@@ -666,7 +656,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "40c6152c-b97d-4e7d-9a2d-422fe3f28198"
+            "uuid": "1b5c9653-05c8-5454-87e3-cd9de31dac11"
         },
         {
             "@type": "WorkflowRoute",
@@ -676,7 +666,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "6387e57d-9641-4bc2-95e8-a617a31e6921"
+            "uuid": "30771697-63d0-5888-ac5f-6bec80a35926"
         },
         {
             "@type": "WorkflowRoute",
@@ -686,7 +676,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "0d2c1d0f-f43c-486d-91b9-a461eb2abc3b"
+            "uuid": "d486c402-4af8-572e-bac7-696f7288b601"
         },
         {
             "@type": "WorkflowRoute",
@@ -696,7 +686,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "5890e95d-ae47-4729-bd64-5adadb465786"
+            "uuid": "30a39dfa-a281-5e0d-a8e6-265a382159ef"
         },
         {
             "@type": "WorkflowRoute",
@@ -706,37 +696,47 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "4bfc2d95-770b-4212-b36f-d7a7eff4f828"
+            "uuid": "42b9d111-7269-59d8-b6a0-76bedf796c19"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "select profile -> profile selected",
+            "name": "select profile -> profile selected and tags",
             "targetStep": "\/api\/3\/workflow_steps\/14e4b543-277a-4163-8937-50528c944cbd",
             "sourceStep": "\/api\/3\/workflow_steps\/d525de41-62d8-4409-adf9-c4b051a1abd8",
             "label": "Ok",
             "isExecuted": false,
             "group": null,
-            "uuid": "cc4b4d5b-2c7e-45cb-a1d7-4614b341f65c"
+            "uuid": "9f6d4966-5002-586e-9065-87703629749f"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "Start -> Find Profiles",
+            "name": "select profile -> timeout or cancel",
+            "targetStep": "\/api\/3\/workflow_steps\/53f84930-f827-4062-8610-6f1f98f3bd7d",
+            "sourceStep": "\/api\/3\/workflow_steps\/d525de41-62d8-4409-adf9-c4b051a1abd8",
+            "label": "Cancel",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "9e6830af-7cc4-50d9-aea5-21cdf92f7db5"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> find profiles",
             "targetStep": "\/api\/3\/workflow_steps\/0364ab77-4752-447a-b67a-0cfcf2fe0765",
             "sourceStep": "\/api\/3\/workflow_steps\/50db8b3b-74ad-4676-bb31-daa24a89d6f0",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "e161e942-5feb-4df0-b651-089e6512967e"
+            "uuid": "01544138-281b-5cad-b266-babd46813a62"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "wait for device ready -> ready timeout",
+            "name": "wait for device ready -> ready timeout 60m",
             "targetStep": "\/api\/3\/workflow_steps\/5b519c9a-3f60-4da8-a3f4-ca7b183cf4b2",
             "sourceStep": "\/api\/3\/workflow_steps\/6ae190a6-e4e4-4acf-a4ee-62f04dbab6ab",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "559839e3-baf8-4038-9849-1abeebef4c31"
+            "uuid": "01f15cb3-3691-511a-a9ca-1e4dcc87fc41"
         },
         {
             "@type": "WorkflowRoute",
@@ -746,7 +746,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "4c1617fa-8aec-4fac-ac80-6a15f67ae727"
+            "uuid": "3b020417-8b8e-54fc-afbc-20b947153df2"
         }
     ],
     "groups": [
@@ -768,9 +768,9 @@
             "recordTags": []
         }
     ],
-    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "priority": null,
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
-    "isEditable": true,
+    "isEditable": false,
     "uuid": "8fb90083-a8b7-4e03-aa5b-87b87e1bee92",
     "owners": [],
     "isPrivate": false,

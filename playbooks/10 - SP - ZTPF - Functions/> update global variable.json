@@ -3,14 +3,15 @@
     "triggerLimit": null,
     "name": "> update global variable",
     "aliasName": null,
-    "tag": null,
-    "description": "Update a global variable from a record.",
+    "tag": "",
+    "description": "Update a global variable from a record. Inputs - variable + value. Checks the current value first and refuses to write when it already matches (sorted-key JSON diff, so key order never causes an update).",
     "isActive": true,
     "debug": false,
     "singleRecordExecution": false,
     "remoteExecutableFlag": false,
     "parameters": [
-        "global_vars"
+        "variable",
+        "value"
     ],
     "synchronous": false,
     "collection": "\/api\/3\/workflow_collections\/517fb52d-36f5-4bac-a344-7d4599d7dec6",
@@ -19,92 +20,391 @@
     "steps": [
         {
             "@type": "WorkflowStep",
-            "name": "get global_var name",
+            "name": "compare values",
+            "description": "Sorted-key JSON diff - key order and formatting never count as a change. Also builds the exact PUT body (value must reach the API as a string).",
+            "arguments": {
+                "config": "97418e57-1556-40e2-aae4-3840f2cecf52",
+                "params": {
+                    "allow_imports": true,
+                    "python_function": "import json\ncur_tagged = {{ vars.current_tagged | tojson }}\nnew_tagged = {{ vars.value_tagged | tojson }}\ndef_tagged = {{ vars.var_default_tagged | tojson }}\nvariable = {{ vars.variable | tojson }}\n\ndef untag(t, prefix):\n    if t.startswith(prefix):\n        return t[len(prefix):]\n    return t\n\ncurrent_text = untag(cur_tagged, \"PUDDY-GV-CUR::\")\nnew_raw = untag(new_tagged, \"PUDDY-GV-NEW::\")\ndef_text = untag(def_tagged, \"PUDDY-GV-DEF::\")\n\ntry:\n    new_val = json.loads(new_raw)\nexcept Exception:\n    new_val = new_raw\n\ndef canon_text(v):\n    try:\n        return json.dumps(json.loads(v), sort_keys=True)\n    except Exception:\n        return v\n\ntry:\n    probe = new_val + ''\n    new_is_str = True\nexcept Exception:\n    new_is_str = False\n\nif new_is_str:\n    same = (canon_text(current_text) == canon_text(new_val))\n    put_text = new_val\nelse:\n    same = (canon_text(current_text) == json.dumps(new_val, sort_keys=True))\n    put_text = json.dumps(new_val, sort_keys=True)\n\nbody = {\"name\": variable, \"value\": put_text}\nif def_text not in (\"\", \"None\"):\n    body[\"default_value\"] = def_text\nprint(json.dumps({\"same\": same, \"body\": body}))\n"
+                },
+                "version": "2.1.4",
+                "connector": "code-snippet",
+                "operation": "python_inline_code_editor",
+                "operationTitle": "Execute Python Code",
+                "step_variables": []
+            },
+            "status": null,
+            "top": "340",
+            "left": "640",
+            "stepType": "\/api\/3\/workflow_step_types\/1fdd14cc-d6b4-4335-a3af-ab49c8ed2fd8",
+            "group": null,
+            "uuid": "27b725a1-6242-4283-ac89-ccb720e60435"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "extract current",
+            "description": "Tagged strings defeat the engine's parse-back (a rendered JSON text would become an object again) - the snippet untags them.",
+            "arguments": {
+                "var_id": "{{ vars.steps.get_current_value.data['hydra:member'][0].id }}",
+                "value_tagged": "PUDDY-GV-NEW::{{ vars.value | tojson }}",
+                "current_tagged": "PUDDY-GV-CUR::{{ vars.steps.get_current_value.data['hydra:member'][0].value }}",
+                "var_default_tagged": "PUDDY-GV-DEF::{{ vars.steps.get_current_value.data['hydra:member'][0].default_value }}"
+            },
+            "status": null,
+            "top": "140",
+            "left": "640",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "c6337b1f-7018-43b9-9edd-0d64fa27f768"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "get current value",
             "description": null,
             "arguments": {
+                "name": "Utilities",
+                "config": "",
                 "params": {
-                    "iri": "\/api\/wf\/api\/dynamic-variable\/?format=json&name={{vars.item}}",
+                    "iri": "\/api\/wf\/api\/dynamic-variable\/?name={{ vars.variable }}",
                     "body": "",
                     "method": "GET"
                 },
                 "version": "3.7.2",
-                "for_each": {
-                    "item": "{{vars.global_vars}}",
-                    "parallel": false,
-                    "condition": ""
-                },
                 "connector": "cyops_utilities",
                 "operation": "make_cyops_request",
                 "operationTitle": "FSR: Make FortiSOAR API Call",
+                "pickFromTenant": false,
                 "step_variables": []
             },
             "status": null,
-            "top": "60",
-            "left": "680",
-            "stepType": "\/api\/3\/workflow_step_types\/0109f35d-090b-4a2b-bd8a-94cbc3508562",
+            "top": "200",
+            "left": "340",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
             "group": null,
             "uuid": "881e3810-d339-48ec-8ed0-87213119dc48"
         },
         {
             "@type": "WorkflowStep",
-            "name": "setup vars",
+            "name": "inputs present",
             "description": null,
             "arguments": {
-                "global_vars": "[\"ztpf_running_triggerkey_idx\",\"ztpf_return_status_default\"]"
+                "conditions": [
+                    {
+                        "option": "variable given",
+                        "step_iri": "\/api\/3\/workflow_steps\/881e3810-d339-48ec-8ed0-87213119dc48",
+                        "condition": "{{ vars.variable is not none and vars.variable != '' }}",
+                        "step_name": "get current value"
+                    },
+                    {
+                        "option": "Else",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/b14c5769-c1df-4db5-bf8d-815bd19be675",
+                        "step_name": "skip result"
+                    }
+                ]
             },
             "status": null,
-            "top": "40",
-            "left": "360",
+            "top": "100",
+            "left": "340",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "89b2f562-f14d-4637-8e5f-e91b16205cb5"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "normalize inputs",
+            "description": "The caller may pass the inputs as flat vars, input.params or inputs - resolve them once here.",
+            "arguments": {
+                "value": "{{ vars.value | default(vars.input.params.value) }}",
+                "variable": "{{ vars.variable | default(vars.input.params.variable) }}"
+            },
+            "status": null,
+            "top": "20",
+            "left": "340",
             "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
             "group": null,
-            "uuid": "f3a63e6b-a6bd-4be5-8f33-18f5c7c97851"
+            "uuid": "96a3a1bd-9d40-45fe-bdb6-aec5245b8f86"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "not found result",
+            "description": null,
+            "arguments": {
+                "reason": "global variable not found on the box - nothing pushed",
+                "updated": false,
+                "variable": "{{ vars.variable }}"
+            },
+            "status": null,
+            "top": "420",
+            "left": "340",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "f1c02aaf-6685-4c39-a08e-82f03b68aee4"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "skip result",
+            "description": null,
+            "arguments": {
+                "reason": "{{ 'no variable given' if not vars.variable else ('value on record is empty - nothing pushed' if not vars.value else 'same value - nothing pushed (sorted-key JSON diff)') }}",
+                "updated": false,
+                "variable": "{{ vars.variable }}"
+            },
+            "status": null,
+            "top": "560",
+            "left": "80",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "b14c5769-c1df-4db5-bf8d-815bd19be675"
         },
         {
             "@type": "WorkflowStep",
             "name": "Start",
             "description": null,
             "arguments": {
-                "__triggerLimit": true,
+                "inputVariables": [
+                    {
+                        "name": "variable"
+                    },
+                    {
+                        "name": "value"
+                    }
+                ],
                 "step_variables": {
                     "input": {
                         "params": []
                     }
-                },
-                "triggerOnSource": true,
-                "triggerOnReplicate": false
+                }
             },
             "status": null,
-            "top": "40",
+            "top": "20",
             "left": "40",
             "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
             "group": null,
             "uuid": "ab6736af-0670-4d1d-948a-33d988ee3dc7"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "updated result",
+            "description": null,
+            "arguments": {
+                "reason": "value updated on the box",
+                "updated": true,
+                "variable": "{{ vars.variable }}"
+            },
+            "status": null,
+            "top": "660",
+            "left": "80",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "ecdd4711-e25a-4617-a62e-03f0af572e36"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update variable",
+            "description": null,
+            "arguments": {
+                "name": "Utilities",
+                "config": "",
+                "params": {
+                    "iri": "\/api\/wf\/api\/dynamic-variable\/{{ vars.var_id }}\/",
+                    "body": "{{ vars.steps.compare_values.data.code_output.body }}",
+                    "method": "PUT"
+                },
+                "version": "3.7.2",
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "pickFromTenant": false,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "660",
+            "left": "640",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
+            "group": null,
+            "uuid": "f02ac6ba-c2a0-445f-86bd-37411f0305eb"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "value check",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "same or empty - do not touch",
+                        "step_iri": "\/api\/3\/workflow_steps\/b14c5769-c1df-4db5-bf8d-815bd19be675",
+                        "condition": "{{ not vars.value or vars.steps.compare_values.data.code_output.same == true }}",
+                        "step_name": "skip result"
+                    },
+                    {
+                        "option": "Else",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/f02ac6ba-c2a0-445f-86bd-37411f0305eb",
+                        "step_name": "update variable"
+                    }
+                ]
+            },
+            "status": null,
+            "top": "560",
+            "left": "640",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "c8c3fac3-866c-4b22-b46c-9af672b8a90a"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "variable exists",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "yes",
+                        "step_iri": "\/api\/3\/workflow_steps\/c6337b1f-7018-43b9-9edd-0d64fa27f768",
+                        "condition": "{{ (vars.steps.get_current_value.data['hydra:member'] | default([], true)) | length > 0 }}",
+                        "step_name": "extract current"
+                    },
+                    {
+                        "option": "Else",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/f1c02aaf-6685-4c39-a08e-82f03b68aee4",
+                        "step_name": "not found result"
+                    }
+                ]
+            },
+            "status": null,
+            "top": "300",
+            "left": "340",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "d7e3c4f1-298b-41a1-bd21-69b0f8a8c2af"
         }
     ],
     "routes": [
         {
             "@type": "WorkflowRoute",
-            "name": "setup vars -> Copy of get global_vars",
-            "targetStep": "\/api\/3\/workflow_steps\/881e3810-d339-48ec-8ed0-87213119dc48",
-            "sourceStep": "\/api\/3\/workflow_steps\/f3a63e6b-a6bd-4be5-8f33-18f5c7c97851",
+            "name": "compare values -> value check",
+            "targetStep": "\/api\/3\/workflow_steps\/c8c3fac3-866c-4b22-b46c-9af672b8a90a",
+            "sourceStep": "\/api\/3\/workflow_steps\/27b725a1-6242-4283-ac89-ccb720e60435",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "e3f261a3-e417-4bf6-853e-5be59fd6901f"
+            "uuid": "03b8626c-c246-5841-beb8-0f876c7b78b1"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "Start -> setup vars",
-            "targetStep": "\/api\/3\/workflow_steps\/f3a63e6b-a6bd-4be5-8f33-18f5c7c97851",
+            "name": "extract current -> compare values",
+            "targetStep": "\/api\/3\/workflow_steps\/27b725a1-6242-4283-ac89-ccb720e60435",
+            "sourceStep": "\/api\/3\/workflow_steps\/c6337b1f-7018-43b9-9edd-0d64fa27f768",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "0950d4ac-ae10-5ae2-9969-899800061e21"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "get current value -> variable exists",
+            "targetStep": "\/api\/3\/workflow_steps\/d7e3c4f1-298b-41a1-bd21-69b0f8a8c2af",
+            "sourceStep": "\/api\/3\/workflow_steps\/881e3810-d339-48ec-8ed0-87213119dc48",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "755b0133-1287-54d4-898d-51be9d47dcbe"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "inputs present -> get current value",
+            "targetStep": "\/api\/3\/workflow_steps\/881e3810-d339-48ec-8ed0-87213119dc48",
+            "sourceStep": "\/api\/3\/workflow_steps\/89b2f562-f14d-4637-8e5f-e91b16205cb5",
+            "label": "variable given",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "ad7043c5-5918-58e7-8973-ecab79cb0da7"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "inputs present -> skip result",
+            "targetStep": "\/api\/3\/workflow_steps\/b14c5769-c1df-4db5-bf8d-815bd19be675",
+            "sourceStep": "\/api\/3\/workflow_steps\/89b2f562-f14d-4637-8e5f-e91b16205cb5",
+            "label": "Else",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "766211e4-fa07-5f71-8b94-f74475fcb736"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "normalize inputs -> inputs present",
+            "targetStep": "\/api\/3\/workflow_steps\/89b2f562-f14d-4637-8e5f-e91b16205cb5",
+            "sourceStep": "\/api\/3\/workflow_steps\/96a3a1bd-9d40-45fe-bdb6-aec5245b8f86",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "1ea99e45-3332-5972-a1b0-1805b0a83774"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> normalize inputs",
+            "targetStep": "\/api\/3\/workflow_steps\/96a3a1bd-9d40-45fe-bdb6-aec5245b8f86",
             "sourceStep": "\/api\/3\/workflow_steps\/ab6736af-0670-4d1d-948a-33d988ee3dc7",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "64387145-5e43-40b8-a033-65c3db5b6ab9"
+            "uuid": "f465c2ad-49d0-570f-b86d-e92f0e7d24dc"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update variable -> updated result",
+            "targetStep": "\/api\/3\/workflow_steps\/ecdd4711-e25a-4617-a62e-03f0af572e36",
+            "sourceStep": "\/api\/3\/workflow_steps\/f02ac6ba-c2a0-445f-86bd-37411f0305eb",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f1c98671-9038-508f-ab28-dc0a586077bd"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "value check -> skip result",
+            "targetStep": "\/api\/3\/workflow_steps\/b14c5769-c1df-4db5-bf8d-815bd19be675",
+            "sourceStep": "\/api\/3\/workflow_steps\/c8c3fac3-866c-4b22-b46c-9af672b8a90a",
+            "label": "same or empty - do not touch",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "b548d222-65b0-5c5d-a82f-fff53ea5c014"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "value check -> update variable",
+            "targetStep": "\/api\/3\/workflow_steps\/f02ac6ba-c2a0-445f-86bd-37411f0305eb",
+            "sourceStep": "\/api\/3\/workflow_steps\/c8c3fac3-866c-4b22-b46c-9af672b8a90a",
+            "label": "Else",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "09280c7e-b9b5-50db-816b-3af2538891fc"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "variable exists -> extract current",
+            "targetStep": "\/api\/3\/workflow_steps\/c6337b1f-7018-43b9-9edd-0d64fa27f768",
+            "sourceStep": "\/api\/3\/workflow_steps\/d7e3c4f1-298b-41a1-bd21-69b0f8a8c2af",
+            "label": "yes",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "3d3ba18a-4285-5e84-b7f4-6e87ca4b0541"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "variable exists -> not found result",
+            "targetStep": "\/api\/3\/workflow_steps\/f1c02aaf-6685-4c39-a08e-82f03b68aee4",
+            "sourceStep": "\/api\/3\/workflow_steps\/d7e3c4f1-298b-41a1-bd21-69b0f8a8c2af",
+            "label": "Else",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "e2598273-0acb-5c3f-9635-96813753dba1"
         }
     ],
     "groups": [],
-    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
     "isEditable": false,
     "uuid": "6dde1f10-3291-4fe1-9ca4-1ec617aa8fc3",
@@ -112,7 +412,6 @@
     "isPrivate": false,
     "deletedAt": null,
     "recordTags": [
-        "TODO",
         "ztpfSystemSettings"
     ]
 }

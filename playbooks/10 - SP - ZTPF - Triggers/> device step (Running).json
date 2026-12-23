@@ -3,7 +3,7 @@
     "triggerLimit": null,
     "name": "> device step (Running)",
     "aliasName": null,
-    "tag": null,
+    "tag": "",
     "description": "Step changed to running for given Action Category and Type.",
     "isActive": true,
     "debug": false,
@@ -61,7 +61,11 @@
             "@type": "WorkflowStep",
             "name": "return",
             "description": null,
-            "arguments": [],
+            "arguments": {
+                "output": "''",
+                "params": "{{vars.input.records}}",
+                "status": ""
+            },
             "status": null,
             "top": "280",
             "left": "60",
@@ -85,7 +89,7 @@
             },
             "status": null,
             "top": "340",
-            "left": "1060",
+            "left": "1140",
             "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
             "group": null,
             "uuid": "7cc089cd-2dba-4f99-9899-5b8d310ec01d"
@@ -119,7 +123,7 @@
             },
             "status": null,
             "top": "160",
-            "left": "1060",
+            "left": "1140",
             "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
             "group": null,
             "uuid": "7550da45-4044-49be-af27-eabab9a2b05a"
@@ -384,7 +388,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "9410cb83-cafc-4638-9cae-5d6ef8c51275"
+            "uuid": "090c70f8-e1d8-5a09-8707-9379b5557546"
         },
         {
             "@type": "WorkflowRoute",
@@ -394,37 +398,47 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "ea53ec0e-1adc-4097-bc36-ca7fb8fc6ad7"
+            "uuid": "762ce595-8fce-57f2-9639-f68cec2d7cfa"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "run action -> step waiting",
+            "name": "run action -> step waiting needed",
             "targetStep": "\/api\/3\/workflow_steps\/173b6825-a9e9-45aa-8340-704da952e369",
             "sourceStep": "\/api\/3\/workflow_steps\/7cc089cd-2dba-4f99-9899-5b8d310ec01d",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "0f1dc483-9e57-40c1-8560-9eb4982651c5"
+            "uuid": "27bc9282-56b5-57b4-a554-c90aca33531c"
         },
         {
             "@type": "WorkflowRoute",
             "name": "running step check -> no playbook fail",
             "targetStep": "\/api\/3\/workflow_steps\/1670149b-02fe-4853-bb77-4c23c45bc3df",
             "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
-            "label": null,
+            "label": "No Playbook",
             "isExecuted": false,
             "group": null,
-            "uuid": "f814f4a4-75b6-485d-a7a2-f30c0ec897de"
+            "uuid": "6513f52a-1ec0-5a1d-b608-494a7e54a1f5"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "running step check -> run action",
+            "targetStep": "\/api\/3\/workflow_steps\/7cc089cd-2dba-4f99-9899-5b8d310ec01d",
+            "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
+            "label": "Run",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "6e45b462-a0c5-5130-aea8-0bc4e9755933"
         },
         {
             "@type": "WorkflowRoute",
             "name": "running step check -> skip step",
             "targetStep": "\/api\/3\/workflow_steps\/91dc4740-4a2f-4645-a64e-d6fc31bfbdd6",
             "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
-            "label": null,
+            "label": "Skip",
             "isExecuted": false,
             "group": null,
-            "uuid": "191f3e41-5909-483b-ab6b-5a1376c05a73"
+            "uuid": "2cc29049-0127-5007-97ac-5dc33e369c41"
         },
         {
             "@type": "WorkflowRoute",
@@ -434,7 +448,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "e877990a-ae56-4e6d-a01c-c3454a4b81aa"
+            "uuid": "84f6b13b-94f0-53ea-9829-af5a68c873cb"
         },
         {
             "@type": "WorkflowRoute",
@@ -444,7 +458,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "42704816-d870-4e8c-b768-d2bc02cf7a6b"
+            "uuid": "7828b3c2-b439-553d-a252-ce868e64fa69"
         },
         {
             "@type": "WorkflowRoute",
@@ -454,47 +468,47 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "b8c02c12-4f51-46c8-8859-7a5794cb7057"
+            "uuid": "618f585b-1867-5147-841c-6a951386864c"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step post_run -> complete",
+            "name": "step post_run -> return",
             "targetStep": "\/api\/3\/workflow_steps\/3bdb09e2-1683-431d-b556-e8daeec5cf4b",
             "sourceStep": "\/api\/3\/workflow_steps\/c281faff-592c-49e7-bef0-2553b0a98856",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "9525ace8-e923-4d69-af44-2ac7a7360054"
+            "uuid": "142d458a-1073-5294-b299-1344ced3603e"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step trigger pre_run -> trigger key playbook found",
+            "name": "step trigger pre_run -> running step check",
             "targetStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
             "sourceStep": "\/api\/3\/workflow_steps\/c4087ae9-bc90-4408-9609-92bd95353ad6",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "61cfea67-81f0-4fcf-b78c-921709769e06"
+            "uuid": "676dabad-8819-50c8-8d0e-475077ea3bd1"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step waiting -> step post_run",
+            "name": "step waiting needed -> step post_run",
             "targetStep": "\/api\/3\/workflow_steps\/c281faff-592c-49e7-bef0-2553b0a98856",
             "sourceStep": "\/api\/3\/workflow_steps\/173b6825-a9e9-45aa-8340-704da952e369",
             "label": "No",
             "isExecuted": false,
             "group": null,
-            "uuid": "73272066-1d53-4e5b-bb57-7a3103a6da66"
+            "uuid": "704de7f0-1570-5ccb-a635-092855086b2b"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step waiting -> wait for step",
+            "name": "step waiting needed -> waiting for step",
             "targetStep": "\/api\/3\/workflow_steps\/8a98604e-ef05-4308-ab99-da8178d29881",
             "sourceStep": "\/api\/3\/workflow_steps\/173b6825-a9e9-45aa-8340-704da952e369",
             "label": "Yes",
             "isExecuted": false,
             "group": null,
-            "uuid": "344a4c53-641b-4f54-8dd5-f79bccd48dd4"
+            "uuid": "b4189136-8a23-5ac9-911b-2a6d6c470dd1"
         },
         {
             "@type": "WorkflowRoute",
@@ -504,17 +518,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "76df2207-fc15-4833-bb95-926a3e00e936"
-        },
-        {
-            "@type": "WorkflowRoute",
-            "name": "trigger key playbook found -> run action",
-            "targetStep": "\/api\/3\/workflow_steps\/7cc089cd-2dba-4f99-9899-5b8d310ec01d",
-            "sourceStep": "\/api\/3\/workflow_steps\/7550da45-4044-49be-af27-eabab9a2b05a",
-            "label": "Yes",
-            "isExecuted": false,
-            "group": null,
-            "uuid": "f168e194-348e-4c54-9aeb-67f70857b0b4"
+            "uuid": "1ecd665d-65b7-5d44-bd99-ee7901972f65"
         },
         {
             "@type": "WorkflowRoute",
@@ -524,17 +528,17 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "63335440-9848-4510-b612-82facf67379a"
+            "uuid": "bbe3d346-2e6f-5bba-b021-0747b3216f79"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "waiting for step -> waiting timeout",
+            "name": "waiting for step -> waiting_timeout 1hr",
             "targetStep": "\/api\/3\/workflow_steps\/f494f25e-aac2-4b68-b42c-578e904f0a7b",
             "sourceStep": "\/api\/3\/workflow_steps\/8a98604e-ef05-4308-ab99-da8178d29881",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "0d618847-db4e-454e-baf2-db81bea117bd"
+            "uuid": "4751e708-d383-5009-9739-7e47ac00c1c7"
         },
         {
             "@type": "WorkflowRoute",
@@ -544,7 +548,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "4d655a60-a6b6-4cdc-84b0-3d121d14a62a"
+            "uuid": "6c543db2-e99d-5bf3-a2f4-7064420612a2"
         }
     ],
     "groups": [
@@ -583,9 +587,9 @@
             "recordTags": []
         }
     ],
-    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "priority": null,
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
-    "isEditable": true,
+    "isEditable": false,
     "uuid": "0caae1ff-1e49-4259-88c0-02636f88a875",
     "owners": [],
     "isPrivate": false,

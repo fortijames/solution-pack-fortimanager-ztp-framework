@@ -1,0 +1,103 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "> system settings (Global Variable Modified)",
+    "aliasName": null,
+    "tag": "",
+    "description": "Fires when a record of type `global variable` in ztpfSystemSetting is MODIFIED and kicks off the update of that global variable on the box.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/9cca11ea-b95a-4504-8385-ad42db358c36",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/f7d3a4f9-48b2-4aee-bc41-93236f7836cf",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "resource": "ztpf_system_settings",
+                "resources": [
+                    "ztpf_system_settings"
+                ],
+                "__triggerLimit": true,
+                "step_variables": {
+                    "input": {
+                        "records": [
+                            "{{vars.input.records[0]}}"
+                        ]
+                    }
+                },
+                "triggerOnSource": true,
+                "fieldbasedtrigger": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "type",
+                            "value": "global variable",
+                            "operator": "eq",
+                            "_operator": "eq"
+                        }
+                    ]
+                },
+                "triggerOnReplicate": false
+            },
+            "status": null,
+            "top": "40",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/9300bf69-5063-486d-b3a6-47eb9da24872",
+            "group": null,
+            "uuid": "f7d3a4f9-48b2-4aee-bc41-93236f7836cf"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update the global variable",
+            "description": null,
+            "arguments": {
+                "arguments": {
+                    "value": "{{ vars.input.records[0]['data' ~ (vars.input.records[0].dataType.itemValue if vars.input.records[0].dataType is mapping else vars.input.records[0].dataType)] }}",
+                    "variable": "{{ vars.input.records[0].name }}"
+                },
+                "apply_async": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/6dde1f10-3291-4fe1-9ca4-1ec617aa8fc3"
+            },
+            "status": null,
+            "top": "40",
+            "left": "360",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "e9a9e1bc-74fe-4298-aead-63b5f8983c95"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> update the global variable",
+            "targetStep": "\/api\/3\/workflow_steps\/e9a9e1bc-74fe-4298-aead-63b5f8983c95",
+            "sourceStep": "\/api\/3\/workflow_steps\/f7d3a4f9-48b2-4aee-bc41-93236f7836cf",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "7ca94ec0-fb15-52ec-9dc7-298ae7f2758b"
+        }
+    ],
+    "groups": [],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "aa9ab6fe-bea3-4178-a4bc-1631c829aa09",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "ztpfSystemSettings"
+    ]
+}

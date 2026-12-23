@@ -3,7 +3,7 @@
     "triggerLimit": null,
     "name": "> device step running trigger pre-run",
     "aliasName": null,
-    "tag": null,
+    "tag": "",
     "description": "Pre-run the step when triggered to running",
     "isActive": true,
     "debug": false,
@@ -30,12 +30,10 @@
                 },
                 "operation": "Append",
                 "collection": "{{vars.step_fqid}}",
-                "__recommend": [],
                 "collectionType": "\/api\/3\/ztpf_device_automation_steps",
                 "fieldOperation": {
                     "recordTags": "Append"
-                },
-                "step_variables": []
+                }
             },
             "status": null,
             "top": "640",
@@ -70,8 +68,7 @@
                     ]
                 },
                 "module": "ztpf_automation_actions?$limit=1",
-                "checkboxFields": true,
-                "step_variables": []
+                "checkboxFields": true
             },
             "status": null,
             "top": "240",
@@ -91,7 +88,6 @@
                     "input_yaml": "{{vars.input.params['stepargs_yaml']}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/6ed8988b-5216-4fb3-94e5-0be09ec2ac0a"
@@ -137,7 +133,6 @@
                     "device_id": "{{vars.device_id}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/7b1c12a7-a422-45f4-87e4-96f01a4c03f2"
@@ -161,7 +156,6 @@
                     "script_template": "{{vars.steps.find_action[0].preparationStatusTemplate}}"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
@@ -215,14 +209,11 @@
             "name": "Start",
             "description": null,
             "arguments": {
-                "__triggerLimit": true,
                 "step_variables": {
                     "input": {
                         "params": []
                     }
-                },
-                "triggerOnSource": true,
-                "triggerOnReplicate": false
+                }
             },
             "status": null,
             "top": "40",
@@ -298,7 +289,6 @@
                     "record_ids": "[{{vars.device_id}}]"
                 },
                 "apply_async": false,
-                "step_variables": [],
                 "pass_parent_env": false,
                 "pass_input_record": false,
                 "workflowReference": "\/api\/3\/workflows\/379c3a43-af7e-4a27-bdbf-1207d2697378"
@@ -321,12 +311,10 @@
                 },
                 "operation": "Append",
                 "collection": "{{vars.step_fqid}}",
-                "__recommend": [],
                 "collectionType": "\/api\/3\/ztpf_device_automation_steps",
                 "fieldOperation": {
                     "recordTags": "Append"
-                },
-                "step_variables": []
+                }
             },
             "status": null,
             "top": "320",
@@ -345,7 +333,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "1cc396c4-20aa-44e5-84ef-7a9432eeba19"
+            "uuid": "dedc7df9-4acb-564e-9ce0-cd8fd4f04cec"
         },
         {
             "@type": "WorkflowRoute",
@@ -355,7 +343,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "173fb742-0083-434e-853a-6cd81c3c8d38"
+            "uuid": "5be11ce8-6487-5612-adfa-e447380d0c83"
         },
         {
             "@type": "WorkflowRoute",
@@ -365,7 +353,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "09d44684-7830-4dd9-9463-ac50e626b99b"
+            "uuid": "085240fc-0124-5297-8927-861e282c1045"
         },
         {
             "@type": "WorkflowRoute",
@@ -375,7 +363,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "fe634a36-d3c6-4af1-81c3-c8bddc7e8d58"
+            "uuid": "110d00d2-ccf6-58e8-878f-90886f224369"
         },
         {
             "@type": "WorkflowRoute",
@@ -385,7 +373,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "e05e248c-a0d8-49aa-86f3-775a4f5d01c3"
+            "uuid": "c257aff8-02f9-5d3c-8ce0-6afe723de1c2"
         },
         {
             "@type": "WorkflowRoute",
@@ -395,7 +383,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "d47ca405-21f9-46ca-90a5-08810e63e36d"
+            "uuid": "2b42a1d6-bf73-5175-98df-bde412105f7c"
         },
         {
             "@type": "WorkflowRoute",
@@ -405,7 +393,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "6cd22a5e-9903-49a3-bac4-d8fd4d217088"
+            "uuid": "258b5fdf-af27-542a-8741-6a791fe14f8e"
         },
         {
             "@type": "WorkflowRoute",
@@ -415,17 +403,17 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "232c853d-9a8e-4a6c-b70e-253ed207ae86"
+            "uuid": "ec938afa-db25-58a1-b654-3c0d39e5af3d"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "step ready -> return",
+            "name": "step prerun done -> return",
             "targetStep": "\/api\/3\/workflow_steps\/f3bcf02f-50e4-4b84-84dc-640bfcbebb5e",
             "sourceStep": "\/api\/3\/workflow_steps\/65f82e95-951b-4325-b6ed-15b848bb2e4d",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "701440a2-354e-46b5-9f49-ee4ac3d185b4"
+            "uuid": "0380bcd6-d3dc-5c92-b39e-0831a00a60ec"
         },
         {
             "@type": "WorkflowRoute",
@@ -435,17 +423,17 @@
             "label": "Yes",
             "isExecuted": false,
             "group": null,
-            "uuid": "535eec00-186d-453c-943d-f592e435fb9e"
+            "uuid": "e4658412-e385-5fab-8f24-f69191c1082c"
         },
         {
             "@type": "WorkflowRoute",
             "name": "step script needed -> preparation jinja vars",
             "targetStep": "\/api\/3\/workflow_steps\/2fa23dd9-1a55-4e10-bbe6-832658e427fb",
             "sourceStep": "\/api\/3\/workflow_steps\/c85f6808-de4a-4648-a514-c365ef431db0",
-            "label": null,
+            "label": "No",
             "isExecuted": false,
             "group": null,
-            "uuid": "275cb830-2312-45ce-968c-02b63e5dadd8"
+            "uuid": "1c307b7d-1493-524a-bd1c-9a6df98a61b8"
         },
         {
             "@type": "WorkflowRoute",
@@ -455,7 +443,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "8c3b0503-404a-4a30-b7e9-c06995efba5a"
+            "uuid": "d93b446a-03df-5e4b-a46a-f2f136971078"
         },
         {
             "@type": "WorkflowRoute",
@@ -465,7 +453,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "53e93585-8f41-449b-a1e0-4c443a49b75e"
+            "uuid": "8f4f5663-be16-544f-8640-2758f1334085"
         },
         {
             "@type": "WorkflowRoute",
@@ -475,24 +463,24 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "992cee94-977f-468d-b322-6bcf7cc53c15"
+            "uuid": "f378bf13-f536-541e-89b4-01e46e46aeef"
         }
     ],
     "groups": [
         {
             "@type": "WorkflowGroup",
             "name": "Details",
-            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false\n  on_exception: fail or abort or continue\n  skip_action: true or false",
+            "description": "Find action details and prepare step with jinja_vars and a rendered action script. Update the start time of the step.\n\nconfig options:\n  render_script_on_preparing: true or false\n  render_script_on_running: true or false\n  sync_source_data_device: true or false\n  wait_check_time: seconds\n  reporting_step: true or false",
             "type": "note",
             "isCollapsed": false,
             "hasTriggerStep": false,
             "hideInLogs": false,
             "metadata": [],
             "reusable": false,
-            "top": "100",
+            "top": "120",
             "left": "340",
-            "height": "273",
-            "width": "498",
+            "height": "236",
+            "width": "491",
             "uuid": "6ce1758f-0bf1-4669-8e63-1d957a5a9186",
             "recordTags": []
         },
@@ -507,22 +495,21 @@
             "metadata": [],
             "reusable": false,
             "top": "440",
-            "left": "1200",
+            "left": "1180",
             "height": "149",
             "width": "474",
             "uuid": "75b2e20d-c73c-4d0c-bdaf-36b81448e84d",
             "recordTags": []
         }
     ],
-    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
-    "isEditable": true,
+    "isEditable": false,
     "uuid": "1c59904d-0333-48f4-a608-d73a85117e81",
     "owners": [],
     "isPrivate": false,
     "deletedAt": null,
     "recordTags": [
-        "TODO",
         "ztpfDeviceAutomationStep"
     ]
 }

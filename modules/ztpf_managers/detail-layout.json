@@ -57,55 +57,39 @@
                                                                         {
                                                                             "type": "sectionHeader",
                                                                             "config": {
-                                                                                "wid": "7c72d920-4e75-4059-9d30-6ff1c85479ff",
+                                                                                "wid": "7b1975fa-f7e1-4e70-8ed9-c9b3456fb23c",
                                                                                 "query": {
                                                                                     "filters": [],
                                                                                     "sort": [],
                                                                                     "limit": 10
                                                                                 },
                                                                                 "editorType": "html",
-                                                                                "sectionText": "<p style=\"text-align: center;\"><strong>Manager Connection Settings and Description<\/strong><\/p>"
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "playbookButtons-1.1.1",
-                                                                            "config": {
-                                                                                "wid": "2b042cbf-dc70-4a0e-bdfa-1a37dc9de49a",
-                                                                                "widgetName": "Playbook Execution Wizard",
-                                                                                "selectedPlaybooksWithRecord": [
-                                                                                    {
-                                                                                        "name": "Create\/Update FortiManager Connector Configuration from Manager Record",
-                                                                                        "uuid": "a9051804-9230-4c21-a735-487669ad56ae",
-                                                                                        "actionTriggerName": "Create\/Update Connector Configuration",
-                                                                                        "collectionName": "10 - SP - ZTPF - Buttons",
-                                                                                        "icon": "icon icon-settings-01"
-                                                                                    }
-                                                                                ]
+                                                                                "sectionText": "<p style=\"text-align: center;\"><span style=\"font-size: 14pt;\"><strong>Manager Details<\/strong><\/span><\/p>"
                                                                             }
                                                                         },
                                                                         {
                                                                             "type": "editableFormGroup",
                                                                             "config": {
-                                                                                "wid": "37682417-def4-4a7e-afe7-743f992468d7",
+                                                                                "wid": "bddabeb5-f603-4feb-9721-8c7fe5092997",
                                                                                 "rows": [
                                                                                     {
                                                                                         "columns": [
                                                                                             {
                                                                                                 "fields": [
                                                                                                     {
+                                                                                                        "name": "id",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    },
+                                                                                                    {
                                                                                                         "name": "adminStatus",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "name",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "description",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
                                                                                                         "readOnly": false
@@ -116,40 +100,28 @@
                                                                                             {
                                                                                                 "fields": [
                                                                                                     {
-                                                                                                        "name": "managerIPDomain",
+                                                                                                        "name": "createDate",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "readOnly": false
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "managerPort",
+                                                                                                        "name": "createUser",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "readOnly": false
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "adminRPCUser",
+                                                                                                        "name": "modifyDate",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "readOnly": false
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "connectorConfig",
+                                                                                                        "name": "modifyUser",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "getNewDeviceType",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "getNewDeviceFilter",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "readOnly": false
                                                                                                     }
                                                                                                 ],
                                                                                                 "style": "col-lg-6"
@@ -160,145 +132,248 @@
                                                                             }
                                                                         }
                                                                     ],
-                                                                    "style": "col-lg-6"
+                                                                    "style": "col-lg-3",
+                                                                    "collapsedText": "Details"
                                                                 },
                                                                 {
                                                                     "widgets": [
                                                                         {
-                                                                            "type": "sectionHeader",
+                                                                            "type": "rows",
                                                                             "config": {
-                                                                                "wid": "81a830ed-c11c-4f84-baec-5e54e4bc0bf0",
-                                                                                "query": {
-                                                                                    "filters": [],
-                                                                                    "sort": [],
-                                                                                    "limit": 10
-                                                                                },
-                                                                                "editorType": "html",
-                                                                                "sectionText": "<p style=\"text-align: center;\"><strong>Manager Details from Source Data<\/strong><\/p>"
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "playbookButtons-1.1.1",
-                                                                            "config": {
-                                                                                "wid": "3a082e36-a006-4de8-9dae-eca791d29df0",
-                                                                                "widgetName": "Playbook Execution Wizard",
-                                                                                "selectedPlaybooksWithRecord": [
-                                                                                    {
-                                                                                        "name": "Synchronize FMG System Info from Record",
-                                                                                        "uuid": "6afb35d4-b6c1-442e-97b7-b7c5e2113a30",
-                                                                                        "actionTriggerName": "Synchronize System Info",
-                                                                                        "collectionName": "10 - SP - ZTPF - Buttons",
-                                                                                        "icon": "fa fa-refresh"
-                                                                                    }
-                                                                                ]
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "editableFormGroup",
-                                                                            "config": {
-                                                                                "wid": "418af559-f160-4f38-989e-7641367ecc92",
+                                                                                "wid": "d67ec4e7-7e1d-49bf-b341-de6918000569",
                                                                                 "rows": [
                                                                                     {
                                                                                         "columns": [
                                                                                             {
-                                                                                                "fields": [
+                                                                                                "widgets": [
                                                                                                     {
-                                                                                                        "name": "serialNumber",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "sectionHeader",
+                                                                                                        "config": {
+                                                                                                            "wid": "7c72d920-4e75-4059-9d30-6ff1c85479ff",
+                                                                                                            "query": {
+                                                                                                                "filters": [],
+                                                                                                                "sort": [],
+                                                                                                                "limit": 10
+                                                                                                            },
+                                                                                                            "editorType": "html",
+                                                                                                            "sectionText": "<p style=\"text-align: center;\"><strong>Manager Connection Settings and Description<\/strong><\/p>"
+                                                                                                        }
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "platform",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "playbookButtons-1.1.1",
+                                                                                                        "config": {
+                                                                                                            "wid": "2b042cbf-dc70-4a0e-bdfa-1a37dc9de49a",
+                                                                                                            "widgetName": "Playbook Execution Wizard",
+                                                                                                            "selectedPlaybooksWithRecord": [
+                                                                                                                {
+                                                                                                                    "name": "Create\/Update FortiManager Connector Configuration from Manager Record",
+                                                                                                                    "uuid": "a9051804-9230-4c21-a735-487669ad56ae",
+                                                                                                                    "actionTriggerName": "Create\/Update Connector Configuration",
+                                                                                                                    "collectionName": "10 - SP - ZTPF - Buttons",
+                                                                                                                    "icon": "icon icon-settings-01"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "firmware",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "licenseStatus",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "editableFormGroup",
+                                                                                                        "config": {
+                                                                                                            "wid": "37682417-def4-4a7e-afe7-743f992468d7",
+                                                                                                            "rows": [
+                                                                                                                {
+                                                                                                                    "columns": [
+                                                                                                                        {
+                                                                                                                            "fields": [
+                                                                                                                                {
+                                                                                                                                    "name": "adminStatus",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "name",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "description",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": false
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                            "style": "col-lg-6"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "fields": [
+                                                                                                                                {
+                                                                                                                                    "name": "managerIPDomain",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "managerPort",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "adminRPCUser",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "connectorConfig",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "getNewDeviceType",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "getNewDeviceFilter",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                            "style": "col-lg-6"
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
                                                                                                     }
                                                                                                 ],
-                                                                                                "style": "col-lg-4"
+                                                                                                "style": "col-lg-6"
                                                                                             },
                                                                                             {
-                                                                                                "fields": [
+                                                                                                "widgets": [
                                                                                                     {
-                                                                                                        "name": "timeZone",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "sectionHeader",
+                                                                                                        "config": {
+                                                                                                            "wid": "81a830ed-c11c-4f84-baec-5e54e4bc0bf0",
+                                                                                                            "query": {
+                                                                                                                "filters": [],
+                                                                                                                "sort": [],
+                                                                                                                "limit": 10
+                                                                                                            },
+                                                                                                            "editorType": "html",
+                                                                                                            "sectionText": "<p style=\"text-align: center;\"><strong>Manager Details from Source Data<\/strong><\/p>"
+                                                                                                        }
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "maxADOMs",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "playbookButtons-1.1.1",
+                                                                                                        "config": {
+                                                                                                            "wid": "3a082e36-a006-4de8-9dae-eca791d29df0",
+                                                                                                            "widgetName": "Playbook Execution Wizard",
+                                                                                                            "selectedPlaybooksWithRecord": [
+                                                                                                                {
+                                                                                                                    "name": "Synchronize FMG System Info from Record",
+                                                                                                                    "uuid": "6afb35d4-b6c1-442e-97b7-b7c5e2113a30",
+                                                                                                                    "actionTriggerName": "Synchronize System Info",
+                                                                                                                    "collectionName": "10 - SP - ZTPF - Buttons",
+                                                                                                                    "icon": "fa fa-refresh"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
                                                                                                     },
                                                                                                     {
-                                                                                                        "name": "maxDevices",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "aDOMMode",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
+                                                                                                        "type": "editableFormGroup",
+                                                                                                        "config": {
+                                                                                                            "wid": "418af559-f160-4f38-989e-7641367ecc92",
+                                                                                                            "rows": [
+                                                                                                                {
+                                                                                                                    "columns": [
+                                                                                                                        {
+                                                                                                                            "fields": [
+                                                                                                                                {
+                                                                                                                                    "name": "serialNumber",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "platform",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "firmware",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "licenseStatus",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                            "style": "col-lg-6"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "fields": [
+                                                                                                                                {
+                                                                                                                                    "name": "timeZone",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "maxADOMs",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "maxDevices",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "name": "aDOMMode",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": true
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                            "style": "col-lg-6"
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
                                                                                                     }
                                                                                                 ],
-                                                                                                "style": "col-lg-4"
-                                                                                            },
-                                                                                            {
-                                                                                                "fields": [
-                                                                                                    {
-                                                                                                        "name": "createDate",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "createUser",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "modifyDate",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    },
-                                                                                                    {
-                                                                                                        "name": "modifyUser",
-                                                                                                        "highlightMode": true,
-                                                                                                        "linky": true,
-                                                                                                        "readOnly": true
-                                                                                                    }
-                                                                                                ],
-                                                                                                "style": "col-lg-4"
+                                                                                                "style": "col-lg-6"
                                                                                             }
-                                                                                        ]
+                                                                                        ],
+                                                                                        "wid": "97aab374-de78-441d-8d07-d1da84cc830a",
+                                                                                        "collapsible": false,
+                                                                                        "collapsibleIndex": 0,
+                                                                                        "_collapsed": false
                                                                                     }
                                                                                 ]
                                                                             }
                                                                         }
                                                                     ],
-                                                                    "style": "col-lg-6"
+                                                                    "style": "col-lg-9"
                                                                 }
                                                             ],
                                                             "wid": "5b1cf24b-72fc-491f-83e2-9fe3c12e9e7f",
-                                                            "_collapsed": false,
-                                                            "collapsible": false,
+                                                            "_collapsed": true,
+                                                            "collapsible": true,
                                                             "collapsibleIndex": 0
                                                         }
                                                     ]
@@ -306,7 +381,7 @@
                                                 "visible": true
                                             },
                                             "icon": "icon icon-details",
-                                            "show": false,
+                                            "show": true,
                                             "visible": true
                                         },
                                         {
@@ -794,7 +869,7 @@
                                                 "visible": true
                                             },
                                             "icon": "fa fa-hdd-o",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
@@ -875,6 +950,35 @@
                                             "icon": "icon icon-source-data",
                                             "show": false,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG RECORD",
+                                            "active": 0,
+                                            "widget": {
+                                                "type": "editableForm",
+                                                "config": {
+                                                    "wid": "7fc68430-4b1f-4714-a3bc-82a71e31cceb"
+                                                },
+                                                "visible": true
+                                            },
+                                            "icon": "fa fa-bug",
+                                            "show": false,
+                                            "visible": false,
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }
@@ -898,13 +1002,7 @@
             }
         ],
         "wid": "7bc04393-b9d9-4723-890e-65d1da0ae890",
-        "actionButtons": [
-            {
-                "id": "\/api\/3\/workflows\/4514a5e7-7b1a-4f34-8115-9f20a4153431",
-                "name": "FMG System Action Options",
-                "icon": "icon icon-contract"
-            }
-        ],
+        "actionButtons": [],
         "metadata": []
     },
     "module": "ztpf_managers",

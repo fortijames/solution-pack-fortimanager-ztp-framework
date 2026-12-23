@@ -80,6 +80,12 @@
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
                                                                                                         "readOnly": false
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
                                                                                                     }
                                                                                                 ],
                                                                                                 "style": "col-lg-6"
@@ -269,8 +275,59 @@
                                                 "visible": true
                                             },
                                             "icon": "icon icon-details",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG RECORD",
+                                            "active": 0,
+                                            "widget": {
+                                                "type": "rows",
+                                                "config": {
+                                                    "wid": "b5ea0a69-015a-4c66-812c-95b81872b552",
+                                                    "rows": [
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableForm",
+                                                                            "config": {
+                                                                                "wid": "77ea65c3-6b1f-48ad-b7bd-952f7897ed48"
+                                                                            }
+                                                                        }
+                                                                    ],
+                                                                    "style": "col-lg-12",
+                                                                    "collapsedText": "All Fields"
+                                                                }
+                                                            ],
+                                                            "wid": "6c1b04f9-0410-479c-989f-e05b1dcc31c2",
+                                                            "_collapsed": false,
+                                                            "collapsible": false,
+                                                            "collapsibleIndex": 0
+                                                        }
+                                                    ]
+                                                },
+                                                "visible": true
+                                            },
+                                            "icon": "fa fa-bug",
+                                            "show": true,
+                                            "visible": true,
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }

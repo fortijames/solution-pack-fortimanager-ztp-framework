@@ -1,0 +1,74 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "ZTPF Test - Return Trigger Key Index",
+    "aliasName": null,
+    "tag": "",
+    "description": "FeatureTest helper: returns the live ztpf_running_triggerkey_idx global variable for inspection.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/c7d3121b-5311-4dc8-8fcd-7b3fa9502721",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/7f1c2a90-0011-4a7b-9cde-101010101011",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{{globalVars.ztpf_running_triggerkey_idx}}"
+            },
+            "status": null,
+            "top": "250",
+            "left": "200",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "7f1c2a90-0012-4a7b-9cde-101010101012"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                }
+            },
+            "status": null,
+            "top": "120",
+            "left": "200",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "7f1c2a90-0011-4a7b-9cde-101010101011"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/7f1c2a90-0012-4a7b-9cde-101010101012",
+            "sourceStep": "\/api\/3\/workflow_steps\/7f1c2a90-0011-4a7b-9cde-101010101011",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "2bd91209-709a-5380-aa51-79139cea35f2"
+        }
+    ],
+    "groups": [],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "8c2fc355-8f37-5b30-b8a7-b839933835f0",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "FeatureTest"
+    ]
+}

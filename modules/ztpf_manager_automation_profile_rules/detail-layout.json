@@ -54,6 +54,12 @@
                                                                                                         "readOnly": false
                                                                                                     },
                                                                                                     {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    },
+                                                                                                    {
                                                                                                         "name": "type",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
@@ -211,11 +217,11 @@
                                                 "visible": true
                                             },
                                             "icon": "fa fa-th-list",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
-                                            "title": "Test",
+                                            "title": "DEBUG RECORD",
                                             "active": 0,
                                             "widget": {
                                                 "type": "editableForm",
@@ -224,9 +230,24 @@
                                                 },
                                                 "visible": true
                                             },
-                                            "icon": "fa fa-none",
-                                            "show": false,
-                                            "visible": true
+                                            "icon": "fa fa-bug",
+                                            "show": true,
+                                            "visible": true,
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }

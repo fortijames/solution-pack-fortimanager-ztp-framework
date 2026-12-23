@@ -54,6 +54,12 @@
                                                                                                         "readOnly": false
                                                                                                     },
                                                                                                     {
+                                                                                                        "name": "debugRecord",
+                                                                                                        "highlightMode": true,
+                                                                                                        "linky": true,
+                                                                                                        "readOnly": false
+                                                                                                    },
+                                                                                                    {
                                                                                                         "name": "outputType",
                                                                                                         "highlightMode": true,
                                                                                                         "linky": true,
@@ -175,7 +181,7 @@
                                                 "visible": true
                                             },
                                             "icon": "fa fa-bars",
-                                            "show": false,
+                                            "show": true,
                                             "visible": true
                                         },
                                         {
@@ -334,7 +340,7 @@
                                                 "visible": true
                                             },
                                             "icon": "icon icon-settings",
-                                            "show": true,
+                                            "show": false,
                                             "visible": true
                                         },
                                         {
@@ -749,6 +755,49 @@
                                             "icon": "fa fa-align-center",
                                             "show": false,
                                             "visible": true
+                                        },
+                                        {
+                                            "title": "DEBUG RECORD",
+                                            "active": 0,
+                                            "widget": {
+                                                "type": "rows",
+                                                "config": {
+                                                    "wid": "56093c4a-489d-4568-b6f2-a5b2179286c0",
+                                                    "rows": [
+                                                        {
+                                                            "columns": [
+                                                                {
+                                                                    "widgets": [
+                                                                        {
+                                                                            "type": "editableForm",
+                                                                            "config": {
+                                                                                "wid": "c609c89c-94b2-4dc7-b454-58572af6a6e4"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "wid": "b8473bf2-1290-4c3d-b871-5eedebb70ac6"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "icon": "fa fa-bug",
+                                            "conditionalVisibility": true,
+                                            "filter": {
+                                                "sort": [],
+                                                "limit": 30,
+                                                "logic": "AND",
+                                                "filters": [
+                                                    {
+                                                        "field": "debugRecord",
+                                                        "operator": "eq",
+                                                        "_operator": "eq",
+                                                        "value": true,
+                                                        "type": "primitive"
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }

@@ -63,6 +63,12 @@
                                                                                                                                     "readOnly": true
                                                                                                                                 },
                                                                                                                                 {
+                                                                                                                                    "name": "debugRecord",
+                                                                                                                                    "highlightMode": true,
+                                                                                                                                    "linky": true,
+                                                                                                                                    "readOnly": false
+                                                                                                                                },
+                                                                                                                                {
                                                                                                                                     "name": "name",
                                                                                                                                     "highlightMode": true,
                                                                                                                                     "linky": true,
@@ -498,6 +504,52 @@
                                                                         "icon": "icon icon-generate-incident-summary-report",
                                                                         "show": false,
                                                                         "visible": true
+                                                                    },
+                                                                    {
+                                                                        "title": "DEBUG RECORD",
+                                                                        "active": 0,
+                                                                        "widget": {
+                                                                            "type": "rows",
+                                                                            "config": {
+                                                                                "wid": "93444b3f-3a0a-4cad-8fcb-d534c6eb3b95",
+                                                                                "rows": [
+                                                                                    {
+                                                                                        "columns": [
+                                                                                            {
+                                                                                                "widgets": [
+                                                                                                    {
+                                                                                                        "type": "editableForm",
+                                                                                                        "config": {
+                                                                                                            "wid": "70d68976-d07f-4770-88b6-40c07af23367"
+                                                                                                        }
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ],
+                                                                                        "wid": "f9480cbb-e111-434f-b491-24195cf649ba"
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            "visible": true
+                                                                        },
+                                                                        "icon": "fa fa-bug",
+                                                                        "show": false,
+                                                                        "visible": true,
+                                                                        "conditionalVisibility": true,
+                                                                        "filter": {
+                                                                            "sort": [],
+                                                                            "limit": 30,
+                                                                            "logic": "AND",
+                                                                            "filters": [
+                                                                                {
+                                                                                    "field": "debugRecord",
+                                                                                    "operator": "eq",
+                                                                                    "_operator": "eq",
+                                                                                    "value": true,
+                                                                                    "type": "primitive"
+                                                                                }
+                                                                            ]
+                                                                        }
                                                                     }
                                                                 ]
                                                             }

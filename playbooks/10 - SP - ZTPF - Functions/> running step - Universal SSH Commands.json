@@ -1,0 +1,540 @@
+{
+    "@type": "Workflow",
+    "triggerLimit": null,
+    "name": "> running step - Universal SSH Commands",
+    "aliasName": null,
+    "tag": "",
+    "description": "Trigger key `Universal SSH Commands`: runs the action's script line-by-line on the device via SSH (Direct Access Config v2). Called by the '> device step (Running)' router with device_step_id. Resolves the device's directAccessConfig YAML + the action's accessMethod via '> resolve direct access' (exact method key, else defaults.<protocol>, else sole protocol match; host = method host else Management IP), upserts the per-device ssh connector config (ztpf_ssh_<device>), runs EACH non-empty line as one ssh call in order, and writes outputSourceData {log, commands[]} + status back to the device step. Resolution failures mark the step Fail.",
+    "isActive": true,
+    "debug": false,
+    "singleRecordExecution": false,
+    "remoteExecutableFlag": false,
+    "parameters": [
+        "device_step_id"
+    ],
+    "synchronous": false,
+    "collection": "\/api\/3\/workflow_collections\/517fb52d-36f5-4bac-a344-7d4599d7dec6",
+    "versions": [],
+    "triggerStep": "\/api\/3\/workflow_steps\/209815dc-e6f8-5df2-87f3-57d63641d5ef",
+    "steps": [
+        {
+            "@type": "WorkflowStep",
+            "name": "access ok",
+            "description": null,
+            "arguments": {
+                "conditions": [
+                    {
+                        "option": "Yes",
+                        "step_iri": "\/api\/3\/workflow_steps\/d0c98e4e-3385-5a68-982e-fbad6f6117e5",
+                        "condition": "{{ vars.steps.resolve_access.output.resolution.ok == true }}",
+                        "step_name": "setup vars"
+                    },
+                    {
+                        "option": "No",
+                        "default": true,
+                        "step_iri": "\/api\/3\/workflow_steps\/01fa0d78-9507-5b7a-a430-1c3f6da99a42",
+                        "step_name": "fail status"
+                    }
+                ]
+            },
+            "status": null,
+            "top": "200",
+            "left": "720",
+            "stepType": "\/api\/3\/workflow_step_types\/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+            "group": null,
+            "uuid": "31455f4a-91a7-50f1-8f59-647520079476"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "fail status",
+            "description": null,
+            "arguments": {
+                "fail_status_value": "Fail"
+            },
+            "status": null,
+            "top": "260",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "01fa0d78-9507-5b7a-a430-1c3f6da99a42"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "fail update",
+            "description": null,
+            "arguments": {
+                "resource": {
+                    "status": "{{\"ztpfDeviceStepStatus\" | picklist(vars.fail_status_value, \"@id\")}}",
+                    "outputSourceData": "{{ {'error': vars.steps.resolve_access.output.resolution.error, 'accessMethod': vars.steps.resolve_access.output.resolution.method, 'source': 'Direct Access Config resolution'} | tojson }}"
+                },
+                "operation": "Append",
+                "collection": "{{vars.steps.find_step[0]['@id']}}",
+                "collectionType": "\/api\/3\/ztpf_device_automation_steps",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                }
+            },
+            "status": null,
+            "top": "100",
+            "left": "20",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "bc3df283-12cf-553a-95d1-906df92d838c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find action",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "id",
+                            "value": "{{vars.steps.find_step[0].ztpfAutomationActions.id}}",
+                            "operator": "eq",
+                            "_operator": "eq"
+                        }
+                    ],
+                    "__selectFields": [
+                        "name",
+                        "id",
+                        "accessMethod"
+                    ]
+                },
+                "module": "ztpf_automation_actions?$limit=1",
+                "checkboxFields": true
+            },
+            "status": null,
+            "top": "120",
+            "left": "720",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "0ce0ab63-6b59-5414-b858-8e6e9862f19b"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find device",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "id",
+                            "value": "{{vars.steps.find_step[0].ztpfDevices.id}}",
+                            "operator": "eq",
+                            "_operator": "eq"
+                        }
+                    ],
+                    "__selectFields": [
+                        "ztpfManagers",
+                        "name",
+                        "id",
+                        "managementIP",
+                        "directAccessConfig"
+                    ]
+                },
+                "module": "ztpf_devices?$limit=1",
+                "checkboxFields": true
+            },
+            "status": null,
+            "top": "40",
+            "left": "720",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "917b6d53-0d5c-567d-9d5d-f2b039e97400"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "find step",
+            "description": null,
+            "arguments": {
+                "query": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": [
+                        {
+                            "type": "primitive",
+                            "field": "id",
+                            "value": "{{vars.input.params['device_step_id']}}",
+                            "operator": "eq",
+                            "_operator": "eq"
+                        }
+                    ],
+                    "__selectFields": [
+                        "ztpfDevices",
+                        "name",
+                        "ztpfAutomationActions",
+                        "script",
+                        "triggerKey",
+                        "id",
+                        "status",
+                        "jinjaVars"
+                    ]
+                },
+                "module": "ztpf_device_automation_steps?$limit=1",
+                "checkboxFields": true
+            },
+            "status": null,
+            "top": "20",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
+            "group": null,
+            "uuid": "6e4c498e-8fbf-58cd-aa70-c2479836bd06"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "resolve access",
+            "description": null,
+            "arguments": {
+                "arguments": {
+                    "access_config": "{{ vars.steps.find_device[0].directAccessConfig | default('', true) }}",
+                    "access_method": "{%- set jv = vars.steps.find_step[0].jinjaVars | default({}, true) -%}\n{%- if jv is mapping and jv.access_method is defined -%}\n{{ jv.access_method }}\n{%- else -%}\n{{ vars.steps.find_action[0].accessMethod | default('', true) }}\n{%- endif -%}",
+                    "management_ip": "{{ vars.steps.find_device[0].managementIP | default('', true) }}"
+                },
+                "apply_async": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/fe9dd4d4-f564-5eb3-a114-cafa514425b5"
+            },
+            "status": null,
+            "top": "120",
+            "left": "320",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "c27a4f47-b622-54cd-81d6-facb850036d7"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{{vars.script_results}}",
+                "params": "{{vars.input.params}}",
+                "status": "{#- Standard return status: global default on success, error yaml on failure -#}\n{%- set res = vars.script_results if vars.script_results is mapping else {} -%}\n{%- set raw = vars.steps.run_ssh | default([], true) -%}\n{%- set items = [raw] if (raw is string or raw is mapping) else raw -%}\n{%- set ns = namespace(failed=false, emsg='SSH run failed or returned no results') -%}\n{%- for o in items -%}{%- if o is mapping and ((o.error is defined and o.error) or o['Error message'] is defined or o.data is not defined) -%}{%- set ns.failed = true -%}{%- if o.error is defined and o.error is string -%}{%- set ns.emsg = o.error -%}{%- elif o['Error message'] is defined -%}{%- set ns.emsg = o['Error message'] -%}{%- elif o.message is defined -%}{%- set ns.emsg = o.message -%}{%- endif -%}{%- break -%}{%- endif -%}{%- endfor -%}\n{%- if res and not ns.failed -%}\n{{globalVars.ztpf_return_status_default}}\n{%- else -%}\nerror: {{ vars.steps.resolve_access.output.resolution.error or ns.emsg | trim }}\n{%- endif -%}"
+            },
+            "status": null,
+            "top": "340",
+            "left": "20",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "61e6daff-bb6b-5254-9203-706d48ba8a08"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "run ssh",
+            "description": null,
+            "arguments": {
+                "name": "SSH",
+                "config": "{{vars.config_name}}",
+                "params": {
+                    "cmd": "{{vars.item}}",
+                    "get_pty": false,
+                    "is_super_user": false
+                },
+                "version": "2.1.3",
+                "for_each": {
+                    "item": "{{vars.command_list}}",
+                    "parallel": false,
+                    "condition": ""
+                },
+                "connector": "ssh",
+                "operation": "run_remote_command",
+                "ignore_errors": true,
+                "operationTitle": "Execute remote command",
+                "pickFromTenant": false,
+                "step_variables": []
+            },
+            "status": null,
+            "top": "760",
+            "left": "720",
+            "stepType": "\/api\/3\/workflow_step_types\/0bfed618-0316-11e7-93ae-92361f002671",
+            "group": null,
+            "uuid": "de12c99e-1215-5f36-a354-344a5a0356e6"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "script results",
+            "description": null,
+            "arguments": {
+                "step_status": "{%- set raw = vars.steps.run_ssh | default([], true) -%}\n{%- set items = [raw] if (raw is string or raw is mapping) else raw -%}\n{%- set ns = namespace(ret=vars.step_status_input) -%}\n{%- for o in items -%}\n{%- if o is mapping and ((o.error is defined and o.error) or o['Error message'] is defined or o.data is not defined) -%}\n{%- set ns.ret = 'Fail' -%}\n{%- endif -%}\n{%- endfor -%}\n{{ns.ret}}",
+                "script_results": "{%- set table = [] -%}{%- set log = [] -%}{%- set i = namespace(x=0) -%}{%- for d in vars.steps.run_ssh -%}{%- set _do = table.append({'cmd': vars.command_list[i.x], 'data': d.data | string | replace('\\r','')}) -%}{%- set _do = log.append(d.data | string | replace('\\r','')) -%}{%- set i.x = i.x + 1 -%}{%- endfor -%}{{ {'log': log | join('\\n'), 'commands': table} }}"
+            },
+            "status": null,
+            "top": "760",
+            "left": "360",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "3e97bbc3-ab61-5029-8a00-8856a3a0af22"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "setup vars",
+            "description": null,
+            "arguments": {
+                "host": "{{ vars.steps.resolve_access.output.resolution.host }}",
+                "mode": "{{vars.steps.find_step[0].triggerKey.split(' ')[1:]|join(' ')}}",
+                "device": "{{vars.steps.find_device[0].name}}",
+                "ssh_key": "{{ vars.steps.resolve_access.output.resolution.private_key }}",
+                "ssh_user": "{{ vars.steps.resolve_access.output.resolution.username }}",
+                "config_name": "ztpf_ssh_{{vars.steps.find_device[0].name}}",
+                "command_list": "{{ vars.steps.find_step[0].script.replace('\\r','').split('\\n') }}",
+                "ssh_password": "{{ vars.steps.resolve_access.output.resolution.password }}",
+                "device_step_fqid": "{{vars.steps.find_step[0]['@id']}}",
+                "step_status_input": "{{vars.steps.find_step[0].status.itemValue}}"
+            },
+            "status": null,
+            "top": "240",
+            "left": "1080",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "d0c98e4e-3385-5a68-982e-fbad6f6117e5"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "Start",
+            "description": null,
+            "arguments": {
+                "step_variables": {
+                    "input": {
+                        "params": []
+                    }
+                }
+            },
+            "status": null,
+            "top": "20",
+            "left": "20",
+            "stepType": "\/api\/3\/workflow_step_types\/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+            "group": null,
+            "uuid": "209815dc-e6f8-5df2-87f3-57d63641d5ef"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update ssh config",
+            "description": null,
+            "arguments": {
+                "arguments": {
+                    "host": "{{ vars.steps.resolve_access.output.resolution.host }}",
+                    "port": "{{ vars.steps.resolve_access.output.resolution.port }}",
+                    "device": "{{ vars.steps.find_device[0].name }}",
+                    "password": "{{ vars.steps.resolve_access.output.resolution.password }}",
+                    "username": "{{ vars.steps.resolve_access.output.resolution.username }}",
+                    "private_key": "{{ vars.steps.resolve_access.output.resolution.private_key }}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/2bb36239-5f91-492f-9be3-ed169ca9fba5"
+            },
+            "status": null,
+            "top": "300",
+            "left": "720",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "888f290b-1028-4677-b9da-dd10eab97012"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "update step",
+            "description": null,
+            "arguments": {
+                "resource": {
+                    "status": "{{\"ztpfDeviceStepStatus\" | picklist(vars.step_status, \"@id\")}}",
+                    "outputSourceData": "{{vars.script_results}}"
+                },
+                "operation": "Append",
+                "collection": "{{vars.device_step_fqid}}",
+                "collectionType": "\/api\/3\/ztpf_device_automation_steps",
+                "fieldOperation": {
+                    "recordTags": "Append"
+                }
+            },
+            "status": null,
+            "top": "760",
+            "left": "20",
+            "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928722",
+            "group": null,
+            "uuid": "9a8397d0-ae19-5752-8d03-a472ce0edb45"
+        }
+    ],
+    "routes": [
+        {
+            "@type": "WorkflowRoute",
+            "name": "access ok -> fail status",
+            "targetStep": "\/api\/3\/workflow_steps\/01fa0d78-9507-5b7a-a430-1c3f6da99a42",
+            "sourceStep": "\/api\/3\/workflow_steps\/31455f4a-91a7-50f1-8f59-647520079476",
+            "label": "No",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "3c5a6a88-bb3b-5dee-9771-ae0366d29250"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "access ok -> setup vars",
+            "targetStep": "\/api\/3\/workflow_steps\/d0c98e4e-3385-5a68-982e-fbad6f6117e5",
+            "sourceStep": "\/api\/3\/workflow_steps\/31455f4a-91a7-50f1-8f59-647520079476",
+            "label": "Yes",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "4ab3bb9d-dd4e-51f0-928b-4d93fe191998"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "fail status -> fail update",
+            "targetStep": "\/api\/3\/workflow_steps\/bc3df283-12cf-553a-95d1-906df92d838c",
+            "sourceStep": "\/api\/3\/workflow_steps\/01fa0d78-9507-5b7a-a430-1c3f6da99a42",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "8af0aa2c-89e7-5581-8537-cf078d088e1a"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "fail update -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/61e6daff-bb6b-5254-9203-706d48ba8a08",
+            "sourceStep": "\/api\/3\/workflow_steps\/bc3df283-12cf-553a-95d1-906df92d838c",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "9a9f1f2e-32ab-5fc1-bce8-9d1a13fa6b72"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find action -> resolve access",
+            "targetStep": "\/api\/3\/workflow_steps\/c27a4f47-b622-54cd-81d6-facb850036d7",
+            "sourceStep": "\/api\/3\/workflow_steps\/0ce0ab63-6b59-5414-b858-8e6e9862f19b",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "c2012b78-4077-5526-8ae8-61ef44e45d71"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find device -> find action",
+            "targetStep": "\/api\/3\/workflow_steps\/0ce0ab63-6b59-5414-b858-8e6e9862f19b",
+            "sourceStep": "\/api\/3\/workflow_steps\/917b6d53-0d5c-567d-9d5d-f2b039e97400",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "f4f440dd-4775-5d27-bc62-b48c1b4dcf10"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "find step -> find device",
+            "targetStep": "\/api\/3\/workflow_steps\/917b6d53-0d5c-567d-9d5d-f2b039e97400",
+            "sourceStep": "\/api\/3\/workflow_steps\/6e4c498e-8fbf-58cd-aa70-c2479836bd06",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "4a333d5f-5cdf-5d71-8201-4ffb307c07f1"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "new route",
+            "targetStep": "\/api\/3\/workflow_steps\/de12c99e-1215-5f36-a354-344a5a0356e6",
+            "sourceStep": "\/api\/3\/workflow_steps\/888f290b-1028-4677-b9da-dd10eab97012",
+            "label": "",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "59543de9-d589-415d-a666-291c51728012"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "new route",
+            "targetStep": "\/api\/3\/workflow_steps\/888f290b-1028-4677-b9da-dd10eab97012",
+            "sourceStep": "\/api\/3\/workflow_steps\/d0c98e4e-3385-5a68-982e-fbad6f6117e5",
+            "label": "",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "65748d48-5e33-4f0c-8a59-5d2747ebd111"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "resolve access -> access ok",
+            "targetStep": "\/api\/3\/workflow_steps\/31455f4a-91a7-50f1-8f59-647520079476",
+            "sourceStep": "\/api\/3\/workflow_steps\/c27a4f47-b622-54cd-81d6-facb850036d7",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "6f1a6df4-b65b-5d7d-ae1a-907ac6777e25"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "run ssh -> script results",
+            "targetStep": "\/api\/3\/workflow_steps\/3e97bbc3-ab61-5029-8a00-8856a3a0af22",
+            "sourceStep": "\/api\/3\/workflow_steps\/de12c99e-1215-5f36-a354-344a5a0356e6",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "5eb10357-735b-5758-88a6-40720166a6b7"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "script results -> update step",
+            "targetStep": "\/api\/3\/workflow_steps\/9a8397d0-ae19-5752-8d03-a472ce0edb45",
+            "sourceStep": "\/api\/3\/workflow_steps\/3e97bbc3-ab61-5029-8a00-8856a3a0af22",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "294e2e74-45dc-5437-9fad-bc8be7ce5359"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "Start -> find step",
+            "targetStep": "\/api\/3\/workflow_steps\/6e4c498e-8fbf-58cd-aa70-c2479836bd06",
+            "sourceStep": "\/api\/3\/workflow_steps\/209815dc-e6f8-5df2-87f3-57d63641d5ef",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "bb9e9e1f-d646-5950-b22b-ecd4ffd76bac"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update step -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/61e6daff-bb6b-5254-9203-706d48ba8a08",
+            "sourceStep": "\/api\/3\/workflow_steps\/9a8397d0-ae19-5752-8d03-a472ce0edb45",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "bbd087da-3065-512b-af22-c197027517c0"
+        }
+    ],
+    "groups": [
+        {
+            "@type": "WorkflowGroup",
+            "name": "Details",
+            "description": "Runs one ZTPF device automation step over SSH: resolves the device's Direct Access Config, ensures the per-device ssh connector config, runs the commands, and writes results + status back to the step record.\n\nIN (child_args): the triggered ztpf_device_automation_steps record context (find_step; device and action resolved from it).\n\nFLOW: Start - find step - find device - find action - resolve access - access ok - setup vars - get connector detail - config exists (update\/create) - run ssh - script results - update step - return. Any access problem routes to fail status - fail update - return.\n\nresolve access calls '> resolve direct access config to device'; readers use vars.steps.resolve_access.output.resolution.*\n\nRETURN (standard trio): output = script_results {log, commands}; params = input echo; status = globalVars.ztpf_return_status_default when no errors, else 'error: ...' yaml.\n\naccess method: prefers step jinjaVars.access_method (rendered at prep), else the action's raw accessMethod.",
+            "type": "note",
+            "isCollapsed": false,
+            "hasTriggerStep": false,
+            "hideInLogs": false,
+            "metadata": [],
+            "reusable": false,
+            "top": "420",
+            "left": "240",
+            "height": "217",
+            "width": "442",
+            "uuid": "fdf67043-8dc4-4497-a51e-edc82da5baec",
+            "recordTags": []
+        }
+    ],
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+    "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
+    "isEditable": false,
+    "uuid": "4dc3282a-057e-56c8-ae4d-6f911755a8b6",
+    "owners": [],
+    "isPrivate": false,
+    "deletedAt": null,
+    "recordTags": [
+        "step_status_running",
+        "ztpfDeviceAutomationStep"
+    ]
+}

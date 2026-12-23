@@ -55,7 +55,8 @@
                         "name",
                         "ztpfTemplates",
                         "id",
-                        "script"
+                        "script",
+                        "accessMethod"
                     ]
                 },
                 "module": "ztpf_automation_actions?$limit=1",
@@ -244,6 +245,30 @@
         },
         {
             "@type": "WorkflowStep",
+            "name": "render access method",
+            "description": null,
+            "arguments": {
+                "when": "{{vars.steps.find_action[0].accessMethod | default('', true)}}",
+                "arguments": {
+                    "script_vars": "{{vars.jinja_vars}}",
+                    "yaml2json_flag": "",
+                    "script_template": "{{vars.steps.find_action[0].accessMethod | default('', true)}}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "workflowReference": "\/api\/3\/workflows\/b9e9fe1a-4964-4631-ba81-97987676884d"
+            },
+            "status": null,
+            "top": "660",
+            "left": "360",
+            "stepType": "\/api\/3\/workflow_step_types\/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+            "group": null,
+            "uuid": "d2ac52eb-6f78-4c0b-844b-f501348d4e68"
+        },
+        {
+            "@type": "WorkflowStep",
             "name": "render jinja",
             "description": null,
             "arguments": {
@@ -271,9 +296,9 @@
             "name": "return",
             "description": null,
             "arguments": {
-                "output": "{%- set script = '# No Action Payload for Step' -%}\n{%- if 'output' in vars.steps.render_jinja -%}\n  {%- set script = vars.steps.render_jinja.output -%}\n{%- endif -%}\n\n{%- set ret = {\n  \"jinja_vars\": vars.jinja_vars,\n  \"script_rendered\": script\n    |regex_replace('^\"','')\n    |regex_replace('\"$','')\n} -%}\n{{ret}}",
+                "output": "{%- set script = '# No Action Payload for Step' -%}\n{%- if 'output' in vars.steps.render_jinja -%}\n  {%- set script = vars.steps.render_jinja.output -%}\n{%- endif -%}\n\n{%- set am = '' -%}\n{%- if vars.steps.render_access_method.output is defined -%}\n  {%- set am = vars.steps.render_access_method.output | default('', true) -%}\n  {%- if am is string -%}\n    {%- set am = am | regex_replace('^\"','') | regex_replace('\"$','') -%}\n  {%- endif -%}\n{%- endif -%}\n{%- if am -%}\n  {%- do vars.jinja_vars.update({\"access_method\": am}) -%}\n{%- endif -%}\n\n{%- set ret = {\n  \"jinja_vars\": vars.jinja_vars,\n  \"script_rendered\": script\n    |regex_replace('^\"','')\n    |regex_replace('\"$','')\n} -%}\n{{ret}}",
                 "params": "{{vars.input.params}}",
-                "status": "{%- set status = {\"error\":false,\"msg\":\"no errors seen\"} -%}\n{%- if vars.steps.render_jinja.error -%}\n  {%- do status.update({ \"error\":vars.steps.render_jinja.error,\"msg\":\"update from render_jija step.\" }) -%}\n{%- endif -%}\n{{status}}"
+                "status": "{%- set status = {\"error\":false,\"msg\":\"no errors seen\"} -%}\n{%- if vars.steps.render_jinja.error -%}\n  {%- do status.update({ \"error\":vars.steps.render_jinja.error,\"msg\":\"update from render_jija step.\" }) -%}\n{%- endif -%}\n{%- if vars.steps.render_access_method.error is defined and vars.steps.render_access_method.error -%}\n  {%- do status.update({ \"error\":vars.steps.render_access_method.error,\"msg\":\"update from render_access_method step (accessMethod template).\" }) -%}\n{%- endif -%}\n{{status}}"
             },
             "status": null,
             "top": "120",
@@ -425,16 +450,6 @@
         },
         {
             "@type": "WorkflowRoute",
-            "name": "render jinja -> return",
-            "targetStep": "\/api\/3\/workflow_steps\/f7531817-11ed-4baf-a141-9a452ad51233",
-            "sourceStep": "\/api\/3\/workflow_steps\/77729bf8-f435-4151-b435-4b2331bfc77a",
-            "label": null,
-            "isExecuted": false,
-            "group": null,
-            "uuid": "94550dd0-231d-4873-8075-3de3e1631040"
-        },
-        {
-            "@type": "WorkflowRoute",
             "name": "setup vars -> find record",
             "targetStep": "\/api\/3\/workflow_steps\/fe37316d-c45e-45c4-b21e-177888ce9c57",
             "sourceStep": "\/api\/3\/workflow_steps\/53d8355c-1e6e-4aa5-8b54-a2751ca227df",
@@ -462,13 +477,33 @@
             "isExecuted": false,
             "group": null,
             "uuid": "9eb630a7-a4f9-45a3-8941-17a5a117dbb2"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": null,
+            "targetStep": "\/api\/3\/workflow_steps\/d2ac52eb-6f78-4c0b-844b-f501348d4e68",
+            "sourceStep": "\/api\/3\/workflow_steps\/77729bf8-f435-4151-b435-4b2331bfc77a",
+            "label": "",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "a44549a8-2c33-4753-abec-9cb9573f2316"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": null,
+            "targetStep": "\/api\/3\/workflow_steps\/f7531817-11ed-4baf-a141-9a452ad51233",
+            "sourceStep": "\/api\/3\/workflow_steps\/d2ac52eb-6f78-4c0b-844b-f501348d4e68",
+            "label": "",
+            "isExecuted": false,
+            "group": null,
+            "uuid": "07c13de1-1aa5-4a95-974b-3937bc0f9305"
         }
     ],
     "groups": [
         {
             "@type": "WorkflowGroup",
             "name": "Details",
-            "description": "Collect all jinja_vars from the device details and metadata sources linked to this action and template if included. If there is a template add a new jinja_vars attribute called *template*.\n\nRender the output using the jinja vars and jinja script.",
+            "description": "Collect all jinja_vars from the device details and metadata sources linked to this action and template if included. If there is a template add a new jinja_vars attribute called *template*.\n\nRender the output using the jinja vars and jinja script.\n\nIf the action's accessMethod is non-empty it is rendered with the same jinja_vars (same renderer, same time as the script) and returned as jinja_vars.access_method; render errors surface on the status channel and the key is left absent.",
             "type": "note",
             "isCollapsed": false,
             "hasTriggerStep": false,
@@ -477,8 +512,8 @@
             "reusable": false,
             "top": "200",
             "left": "20",
-            "height": "233",
-            "width": "283",
+            "height": "298",
+            "width": "320",
             "uuid": "785f565f-ca63-4e2a-95f8-99e770483174",
             "recordTags": []
         }

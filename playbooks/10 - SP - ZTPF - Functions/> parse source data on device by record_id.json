@@ -3,7 +3,7 @@
     "triggerLimit": null,
     "name": "> parse source data on device by record_id",
     "aliasName": null,
-    "tag": null,
+    "tag": "",
     "description": "Read source_data and parse the results to load into the record fields.",
     "isActive": true,
     "debug": false,
@@ -65,8 +65,7 @@
                     ]
                 },
                 "module": "ztpf_devices?$limit=1",
-                "checkboxFields": true,
-                "step_variables": []
+                "checkboxFields": false
             },
             "status": null,
             "top": "40",
@@ -74,6 +73,22 @@
             "stepType": "\/api\/3\/workflow_step_types\/b593663d-7d13-40ce-a3a3-96dece928770",
             "group": null,
             "uuid": "77f54f86-0034-4ac9-bc79-7203fd978f3c"
+        },
+        {
+            "@type": "WorkflowStep",
+            "name": "return",
+            "description": null,
+            "arguments": {
+                "output": "{{vars.steps.update_record}}",
+                "params": "{{vars.input.params}}",
+                "status": ""
+            },
+            "status": null,
+            "top": "280",
+            "left": "40",
+            "stepType": "\/api\/3\/workflow_step_types\/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+            "group": null,
+            "uuid": "96e7009d-ad84-433b-b3ee-d16d298f63e9"
         },
         {
             "@type": "WorkflowStep",
@@ -109,14 +124,11 @@
             "name": "Start",
             "description": null,
             "arguments": {
-                "__triggerLimit": true,
                 "step_variables": {
                     "input": {
                         "params": []
                     }
-                },
-                "triggerOnSource": true,
-                "triggerOnReplicate": false
+                }
             },
             "status": null,
             "top": "40",
@@ -145,12 +157,10 @@
                 },
                 "operation": "Append",
                 "collection": "{{vars.record_fqid}}",
-                "__recommend": [],
                 "collectionType": "\/api\/3\/ztpf_devices",
                 "fieldOperation": {
                     "recordTags": "Append"
-                },
-                "step_variables": []
+                }
             },
             "status": null,
             "top": "120",
@@ -169,7 +179,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "4bab47de-5766-4092-ac38-cd2cf0e59857"
+            "uuid": "e98dfcc6-f1e4-5d01-a278-026ce0f359b8"
         },
         {
             "@type": "WorkflowRoute",
@@ -179,17 +189,17 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "82a36a3c-b4a4-44c6-8bd4-d1463e1bf314"
+            "uuid": "72eb93fc-d297-551c-ab46-250273f25b59"
         },
         {
             "@type": "WorkflowRoute",
-            "name": "find record -> setup vars",
+            "name": "find record -> setup inital vars",
             "targetStep": "\/api\/3\/workflow_steps\/6ada7a1a-d280-4cdc-b83e-02f63454dfc2",
             "sourceStep": "\/api\/3\/workflow_steps\/77f54f86-0034-4ac9-bc79-7203fd978f3c",
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "1cc0d908-0bdc-4414-ab7d-9ed69374face"
+            "uuid": "35ffbac8-e043-55d6-8629-686d1f793d3c"
         },
         {
             "@type": "WorkflowRoute",
@@ -199,7 +209,7 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "65b778f9-a8dd-426e-aece-77e83794f1a8"
+            "uuid": "28079e00-7fea-587b-9fa3-59bdea918b22"
         },
         {
             "@type": "WorkflowRoute",
@@ -209,7 +219,17 @@
             "label": null,
             "isExecuted": false,
             "group": null,
-            "uuid": "f47d9869-2169-463d-ab0e-3edc5077320d"
+            "uuid": "f5a19824-00f7-5839-b60e-13d22d21cf7e"
+        },
+        {
+            "@type": "WorkflowRoute",
+            "name": "update record -> return",
+            "targetStep": "\/api\/3\/workflow_steps\/96e7009d-ad84-433b-b3ee-d16d298f63e9",
+            "sourceStep": "\/api\/3\/workflow_steps\/ed5a6b2d-0df1-4b62-a688-b5bc431c5ad3",
+            "label": null,
+            "isExecuted": false,
+            "group": null,
+            "uuid": "dadaaac8-7bda-4a09-86b7-99bd710235f6"
         }
     ],
     "groups": [
@@ -231,9 +251,9 @@
             "recordTags": []
         }
     ],
-    "priority": "\/api\/3\/picklists\/2b563c61-ae2c-41c0-a85a-c9709585e3f2",
+    "priority": "\/api\/3\/picklists\/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
     "playbookOrigin": "\/api\/3\/picklists\/b6d710a9-a8ec-41ec-8817-fe9fa062fcdd",
-    "isEditable": true,
+    "isEditable": false,
     "uuid": "fd80d9b5-087f-43c9-8bc4-1d9457acfe4c",
     "owners": [],
     "isPrivate": false,
