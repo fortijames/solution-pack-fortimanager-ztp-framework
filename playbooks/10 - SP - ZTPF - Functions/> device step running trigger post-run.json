@@ -86,7 +86,8 @@
                         "status",
                         "id",
                         "ztpfAutomationActions",
-                        "outputText"
+                        "outputText",
+                        "outputSourceData"
                     ]
                 },
                 "module": "ztpf_device_automation_steps?$limit=1",
@@ -180,10 +181,10 @@
             "name": "skip output status",
             "description": null,
             "arguments": {
-                "when": "{{ vars.current_status == \"Skip\" }}",
+                "when": "{{ vars.current_status == \"Skip\" or vars.current_status == \"Fail\" }}",
                 "resource": {
-                    "outputStatus": "{{\"ztpfDeviceStepOutputStatus\" | picklist(\"Incomplete\", \"@id\")}}",
-                    "outputStatusMessage": "{{vars.steps.find_step[0].outputText or \"Action skipped by stepARGS config (skip_action: true).\"}}"
+                    "outputStatus": "{{\"ztpfDeviceStepOutputStatus\" | picklist((\"Exceptions Found\" if vars.current_status == \"Fail\" else \"Incomplete\"), \"@id\")}}",
+                    "outputStatusMessage": "{%- if vars.current_status == \"Fail\" -%}{%- set osd = vars.steps.find_step[0].outputSourceData or {} -%}{%- set ns = namespace(msg='') -%}{%- if osd is mapping and osd.error -%}{%- set ns.msg = osd.error | string -%}{%- endif -%}{%- if not ns.msg and osd is mapping and osd.task is mapping and osd.task.msg -%}{%- set ns.msg = osd.task.msg | string -%}{%- endif -%}{%- if not ns.msg and osd is mapping and osd.log is mapping and osd.log.status is mapping and osd.log.status.message -%}{%- set ns.msg = osd.log.status.message | string -%}{%- endif -%}{{ 'Fail: ' ~ ({'error': true, 'message': ns.msg | trim} | tojson) }}{%- else -%}{{ vars.steps.find_step[0].outputText or \"Action skipped by stepARGS config (skip_action: true).\" }}{%- endif -%}"
                 },
                 "operation": "Append",
                 "collection": "{{vars.device_step_fqid}}",
